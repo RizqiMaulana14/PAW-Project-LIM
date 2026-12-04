@@ -1,7 +1,8 @@
 // Controller halaman frontend EJS murni Sequelize ORM
 import { Op } from 'sequelize';
-import { Produk, Kategori, Peminjaman } from '../models/index.js';
+import { Produk, Kategori, Peminjaman, User } from '../models/index.js';
 import { appConfig } from '../config/appConfig.js';
+import { ROLES } from '../config/rbac.js';
 
 // Normalisasi data produk dari ORM ke format objek view
 function formatProduct(item) {
@@ -95,12 +96,16 @@ async function fetchProductStats() {
 }
 
 // Ringkasan statistik transaksi peminjaman
-async function fetchLoanStats() {
+async function fetchLoanStats(user = null) {
+  const userFilter = user?.role === ROLES.MEMBER
+    ? { [Op.or]: [{ user_id: user.id }, { peminjam_nama: user.nama }] }
+    : {};
+
   const activeCount = await Peminjaman.count({
-    where: { status: { [Op.in]: ['Sedang dipinjam', 'Jatuh tempo'] } }
+    where: { ...userFilter, status: { [Op.in]: ['Sedang dipinjam', 'Jatuh tempo'] } }
   });
   const historyCount = await Peminjaman.count({
-    where: { status: { [Op.in]: ['Dikembalikan', 'Dibatalkan'] } }
+    where: { ...userFilter, status: { [Op.in]: ['Dikembalikan', 'Dibatalkan'] } }
   });
 
   return {
@@ -108,6 +113,17 @@ async function fetchLoanStats() {
     historyCount: Number(historyCount || 0)
   };
 }
+
+// Halaman Login
+export const getLoginPage = (req, res) => {
+  if (req.user) {
+    return res.redirect(req.user.role === ROLES.PUSTAKAWAN ? '/admin' : '/katalog');
+  }
+  res.render('login', {
+    pageTitle: 'Masuk - Pustaka LIM',
+    appConfig
+  });
+};
 
 // Halaman 1: Katalog Buku (Beranda)
 export const getKatalog = async (req, res) => {
@@ -118,7 +134,7 @@ export const getKatalog = async (req, res) => {
     const stats = await fetchProductStats();
     const rawCategories = await Kategori.findAll({ order: [['id', 'ASC']] });
     const categories = ['Semua', ...rawCategories.map(c => c.nama)];
-    const loanStats = await fetchLoanStats();
+    const loanStats = await fetchLoanStats(req.user);
 
     res.render('katalog', {
       pageTitle: 'Katalog Buku - Pustaka LIM',
@@ -174,7 +190,7 @@ export const getJadwalPinjam = async (req, res) => {
       if (first) book = formatProduct(first);
     }
 
-    const loanStats = await fetchLoanStats();
+    const loanStats = await fetchLoanStats(req.user);
 
     res.render('jadwal', {
       pageTitle: book ? `Jadwal & Peminjaman - ${book.nama}` : 'Jadwal & Peminjaman',
@@ -192,8 +208,13 @@ export const getJadwalPinjam = async (req, res) => {
 // Halaman 3: Log Peminjaman
 export const getLogPeminjaman = async (req, res) => {
   try {
+    const userFilter = req.user?.role === ROLES.MEMBER
+      ? { [Op.or]: [{ user_id: req.user.id }, { peminjam_nama: req.user.nama }] }
+      : {};
+
     const activeRows = await Peminjaman.findAll({
       where: {
+        ...userFilter,
         status: {
           [Op.in]: ['Sedang dipinjam', 'Jatuh tempo']
         }
@@ -210,6 +231,7 @@ export const getLogPeminjaman = async (req, res) => {
 
     const historyRows = await Peminjaman.findAll({
       where: {
+        ...userFilter,
         status: {
           [Op.in]: ['Dikembalikan', 'Dibatalkan']
         }
@@ -224,7 +246,7 @@ export const getLogPeminjaman = async (req, res) => {
       order: [['id', 'DESC']]
     });
 
-    const loanStats = await fetchLoanStats();
+    const loanStats = await fetchLoanStats(req.user);
 
     const mapLoan = (r) => {
       const p = r.produkRel || {};
@@ -280,7 +302,7 @@ export const getAdminPanel = async (req, res) => {
     const stats = await fetchProductStats();
     const rawCategories = await Kategori.findAll({ order: [['id', 'ASC']] });
     const categories = ['Semua', ...rawCategories.map(c => c.nama)];
-    const loanStats = await fetchLoanStats();
+    const loanStats = await fetchLoanStats(req.user);
 
     res.render('admin', {
       pageTitle: 'Panel Admin & Manajemen Produk - Pustaka LIM',
@@ -311,12 +333,45 @@ export const getAdminPanel = async (req, res) => {
   }
 };
 
-export const getHome = getKatalog;
+// Halaman 5: Kelola Member (Khusus Pustakawan)
+export const getAdminMembers = async (req, res) => {
+  try {
+    const members = await User.findAll({
+      where: { role: ROLES.MEMBER },
+      attributes: ['id', 'kode_anggota', 'nama', 'email', 'role', 'created_at'],
+      order: [['id', 'ASC']]
+    });
+
+    res.render('adminMembers', {
+      pageTitle: 'Kelola Member - Pustaka LIM',
+      currentRoute: 'members',
+      appConfig,
+      members
+    });
+  } catch (err) {
+    console.error('Error saat merender halaman kelola member:', err);
+    res.status(500).render('adminMembers', {
+      pageTitle: 'Kelola Member - Pustaka LIM',
+      currentRoute: 'members',
+      appConfig,
+      members: []
+    });
+  }
+};
+
+export const getHome = (req, res) => {
+  if (req.user?.role === ROLES.PUSTAKAWAN) {
+    return res.redirect('/admin');
+  }
+  return getKatalog(req, res);
+};
 
 export default {
+  getLoginPage,
   getKatalog,
   getJadwalPinjam,
   getLogPeminjaman,
   getAdminPanel,
+  getAdminMembers,
   getHome
 };

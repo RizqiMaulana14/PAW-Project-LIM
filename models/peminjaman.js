@@ -21,6 +21,14 @@ export const Peminjaman = sequelize.define('Peminjaman', {
       key: 'id'
     }
   },
+  user_id: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    references: {
+      model: 'users',
+      key: 'id'
+    }
+  },
   peminjam_nama: {
     type: DataTypes.STRING(150),
     allowNull: false,
