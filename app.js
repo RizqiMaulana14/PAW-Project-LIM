@@ -62,22 +62,24 @@ app.use((err, req, res, next) => {
   res.status(500).send('Terjadi kesalahan internal pada server.');
 });
 
-// Jalankan server Express
+// Jalankan server Express (kecuali saat dijalankan di environment test)
 const PORT = appConfig.port;
-app.listen(PORT, async () => {
-  const line = '━'.repeat(60);
-  const dbStatus = await testDbConnection();
-  if (dbStatus.connected) {
-    await syncDatabase();
-  }
+if (process.env.NODE_ENV !== 'test' && !process.env.VITEST) {
+  app.listen(PORT, async () => {
+    const line = '━'.repeat(60);
+    const dbStatus = await testDbConnection();
+    if (dbStatus.connected) {
+      await syncDatabase();
+    }
 
-  console.log(`\n\x1b[36m${line}\x1b[0m`);
-  console.log(`\x1b[1m\x1b[32m  ✔ ${appConfig.appName} v${appConfig.version} Berhasil Dijalankan\x1b[0m`);
-  console.log(`\x1b[36m${line}\x1b[0m`);
-  console.log(`  🌐 Server URL     : \x1b[1m\x1b[34mhttp://localhost:${PORT}\x1b[0m`);
-  console.log(`  🗄️ Database       : ${dbStatus.connected ? '\x1b[32m✔ ' + dbStatus.message : '\x1b[31m✖ ' + dbStatus.message}\x1b[0m`);
-  console.log(`  📜 Middleware Log : \x1b[32mAktif mencatat request (GET, POST, PUT, DELETE) di terminal\x1b[0m`);
-  console.log(`\x1b[36m${line}\x1b[0m\n`);
-});
+    console.log(`\n\x1b[36m${line}\x1b[0m`);
+    console.log(`\x1b[1m\x1b[32m  ✔ ${appConfig.appName} v${appConfig.version} Berhasil Dijalankan\x1b[0m`);
+    console.log(`\x1b[36m${line}\x1b[0m`);
+    console.log(`  🌐 Server URL     : \x1b[1m\x1b[34mhttp://localhost:${PORT}\x1b[0m`);
+    console.log(`  🗄️ Database       : ${dbStatus.connected ? '\x1b[32m✔ ' + dbStatus.message : '\x1b[31m✖ ' + dbStatus.message}\x1b[0m`);
+    console.log(`  📜 Middleware Log : \x1b[32mAktif mencatat request (GET, POST, PUT, DELETE) di terminal\x1b[0m`);
+    console.log(`\x1b[36m${line}\x1b[0m\n`);
+  });
+}
 
 export default app;
