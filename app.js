@@ -1,13 +1,17 @@
 // Entry point utama aplikasi LIM (Express, EJS, PostgreSQL Sequelize ORM, dan JOI)
 import express from 'express';
 import path from 'path';
+import cookieParser from 'cookie-parser';
 import { appConfig } from './config/appConfig.js';
 import { testDbConnection } from './config/db.js';
 import { syncDatabase } from './models/index.js';
 import logger from './middlewares/logger.js';
+import { extractUser } from './middlewares/auth.js';
 import apiRoutes from './routes/apiRoutes.js';
 import webRoutes from './routes/webRoutes.js';
 import chatRoutes from './routes/chat.routes.js';
+import authRoutes from './routes/authRoutes.js';
+import memberRoutes from './routes/memberRoutes.js';
 
 const __dirname = import.meta.dirname;
 
@@ -17,9 +21,13 @@ const app = express();
 // Pasang middleware logger untuk mencatat request HTTP
 app.use(logger);
 
-// Parser request body JSON dan URL-encoded
+// Parser request body JSON, URL-encoded, dan Cookie
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
+
+// Ekstrak user dari JWT HttpOnly cookie untuk semua request
+app.use(extractUser);
 
 // Konfigurasi template engine EJS
 app.set('view engine', 'ejs');
@@ -30,6 +38,8 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // Mounting rute web dan REST API
 app.use('/', webRoutes);
+app.use(appConfig.apiPrefix || '/api', authRoutes);
+app.use(appConfig.apiPrefix || '/api', memberRoutes);
 app.use(appConfig.apiPrefix || '/api', apiRoutes);
 app.use(appConfig.apiPrefix || '/api', chatRoutes);
 
@@ -43,7 +53,8 @@ app.use((req, res) => {
     });
   }
 
-  res.status(404).redirect('/katalog');
+  if (!req.user) return res.status(404).redirect('/login');
+  res.status(404).redirect(req.user.role === 'pustakawan' ? '/admin' : '/katalog');
 });
 
 // Global error handler

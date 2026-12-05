@@ -4,6 +4,7 @@ import { Produk, Kategori, Peminjaman } from '../models/index.js';
 import { appConfig } from '../config/appConfig.js';
 import { testDbConnection } from '../config/db.js';
 import { formatTimestamp, formatUptime } from '../utils/helpers.js';
+import { ROLES } from '../config/rbac.js';
 
 // Normalisasi data produk dari ORM ke format JSON yang konsisten
 function formatProduct(item) {
@@ -394,8 +395,13 @@ export const getKategori = async (req, res) => {
 // GET /api/peminjaman - Mengambil daftar log peminjaman aktif & riwayat
 export const getPeminjaman = async (req, res) => {
   try {
+    const userFilter = req.user?.role === ROLES.MEMBER
+      ? { [Op.or]: [{ user_id: req.user.id }, { peminjam_nama: req.user.nama }] }
+      : {};
+
     const activeRows = await Peminjaman.findAll({
       where: {
+        ...userFilter,
         status: {
           [Op.in]: ['Sedang dipinjam', 'Jatuh tempo']
         }
@@ -412,6 +418,7 @@ export const getPeminjaman = async (req, res) => {
 
     const historyRows = await Peminjaman.findAll({
       where: {
+        ...userFilter,
         status: {
           [Op.in]: ['Dikembalikan', 'Dibatalkan']
         }
@@ -427,10 +434,10 @@ export const getPeminjaman = async (req, res) => {
     });
 
     const activeCount = await Peminjaman.count({
-      where: { status: { [Op.in]: ['Sedang dipinjam', 'Jatuh tempo'] } }
+      where: { ...userFilter, status: { [Op.in]: ['Sedang dipinjam', 'Jatuh tempo'] } }
     });
     const historyCount = await Peminjaman.count({
-      where: { status: { [Op.in]: ['Dikembalikan', 'Dibatalkan'] } }
+      where: { ...userFilter, status: { [Op.in]: ['Dikembalikan', 'Dibatalkan'] } }
     });
 
     const mapLoan = (r) => {
@@ -504,7 +511,8 @@ export const createPeminjaman = async (req, res) => {
     const newLoan = await Peminjaman.create({
       kode,
       produk_id: book.id,
-      peminjam_nama: peminjamNama || 'Naya Aulia',
+      user_id: req.user?.id || null,
+      peminjam_nama: peminjamNama || req.user?.nama || 'Member Pustaka',
       tanggal_pinjam: startDate || 'Hari ini',
       tanggal_kembali: endDate || '14 hari ke depan',
       sisa_waktu: '14 hari lagi',
@@ -552,6 +560,17 @@ export const cancelPeminjaman = async (req, res) => {
       return res.status(404).json({
         status: 'error',
         message: `Data peminjaman dengan ID '${id}' tidak ditemukan di database.`
+      });
+    }
+
+    if (
+      req.user?.role === ROLES.MEMBER &&
+      loan.user_id !== req.user.id &&
+      loan.peminjam_nama !== req.user.nama
+    ) {
+      return res.status(403).json({
+        status: 'error',
+        message: 'Akses ditolak. Anda hanya dapat membatalkan peminjaman milik sendiri.'
       });
     }
 

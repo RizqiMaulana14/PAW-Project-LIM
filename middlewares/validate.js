@@ -131,6 +131,49 @@ export const loanIdParamSchema = Joi.object({
   })
 });
 
+// Skema validasi login (POST /api/auth/login)
+export const loginSchema = Joi.object({
+  email: Joi.string().trim().email().required().messages({
+    'string.email': 'Format email tidak valid.',
+    'string.empty': 'Email wajib diisi.',
+    'any.required': 'Email wajib diisi.'
+  }),
+  password: Joi.string().min(1).required().messages({
+    'string.empty': 'Password wajib diisi.',
+    'any.required': 'Password wajib diisi.'
+  })
+});
+
+// Skema validasi registrasi member oleh pustakawan (POST /api/members)
+export const createMemberSchema = Joi.object({
+  nama: Joi.string().trim().min(2).max(150).required().messages({
+    'string.empty': 'Nama lengkap wajib diisi.',
+    'string.min': 'Nama lengkap minimal 2 karakter.',
+    'string.max': 'Nama lengkap maksimal 150 karakter.',
+    'any.required': 'Nama lengkap wajib diisi.'
+  }),
+  email: Joi.string().trim().email().max(150).required().messages({
+    'string.email': 'Format email tidak valid.',
+    'string.empty': 'Email wajib diisi.',
+    'any.required': 'Email wajib diisi.'
+  }),
+  password: Joi.string().min(6).max(100).required().messages({
+    'string.empty': 'Password wajib diisi.',
+    'string.min': 'Password minimal 6 karakter.',
+    'string.max': 'Password maksimal 100 karakter.',
+    'any.required': 'Password wajib diisi.'
+  })
+});
+
+// Skema validasi parameter ID member (:id)
+export const memberIdParamSchema = Joi.object({
+  id: Joi.number().integer().positive().required().messages({
+    'number.base': 'ID member harus berupa angka bulat positif.',
+    'number.positive': 'ID member harus berupa angka positif.',
+    'any.required': 'ID member wajib disertakan.'
+  })
+});
+
 // Helper middleware validasi otomatis JOI
 export const validate = (schema, source = 'body') => {
   return (req, res, next) => {
@@ -165,5 +208,8 @@ export default {
   productIdParamSchema,
   createLoanSchema,
   loanIdParamSchema,
+  loginSchema,
+  createMemberSchema,
+  memberIdParamSchema,
   validate
 };
