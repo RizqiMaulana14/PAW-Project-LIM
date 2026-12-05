@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { filterItems, formatUptime } from '../../../utils/helpers.js';
+import {
+  filterItems,
+  formatTimestamp,
+  formatUptime,
+  getStatusColor
+} from '../../../utils/helpers.js';
 import { buku } from '../../fixtures/katalog.js';
 
-describe('Pencarian katalog', () => {
+describe('Pencarian katalog (filterItems)', () => {
   const katalog = [buku, { nama: 'Pulang', penulis: 'Tere Liye' }];
 
   it('menemukan penulis meski huruf dan spasi pencarian berbeda', () => {
@@ -13,17 +18,37 @@ describe('Pencarian katalog', () => {
     expect(filterItems(katalog, 'judul yang belum ada')).toEqual([]);
   });
 
-  it('menampilkan seluruh katalog saat pencarian kosong', () => {
+  it('menampilkan seluruh katalog saat pencarian kosong atau bukan string', () => {
     expect(filterItems(katalog, '')).toEqual(katalog);
+    expect(filterItems(katalog, null)).toEqual(katalog);
   });
 });
 
-describe('Durasi server aktif', () => {
+describe('Durasi server aktif (formatUptime)', () => {
   it('menampilkan 0 detik ketika server baru menyala', () => {
     expect(formatUptime(0)).toBe('0 detik');
   });
 
   it('mengubah 3661 detik menjadi jam, menit, dan detik', () => {
     expect(formatUptime(3661)).toBe('1 jam 1 menit 1 detik');
+  });
+});
+
+describe('Format timestamp (formatTimestamp)', () => {
+  it('memformat tanggal menjadi YYYY-MM-DD HH:mm:ss WIB', () => {
+    const sampleDate = new Date(2026, 4, 9, 8, 5, 3);
+    expect(formatTimestamp(sampleDate)).toBe('2026-05-09 08:05:03 WIB');
+  });
+});
+
+describe('Warna status HTTP (getStatusColor)', () => {
+  it.each([
+    [200, '\x1b[32m'],
+    [302, '\x1b[33m'],
+    [404, '\x1b[35m'],
+    [500, '\x1b[31m'],
+    [100, '\x1b[37m']
+  ])('mengembalikan kode warna ANSI yang sesuai untuk status %i', (status, color) => {
+    expect(getStatusColor(status)).toBe(color);
   });
 });

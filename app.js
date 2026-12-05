@@ -73,9 +73,9 @@ app.use((err, req, res, next) => {
   res.status(500).send('Terjadi kesalahan internal pada server.');
 });
 
-// Jalankan server Express hanya jika bukan environment test
+// Jalankan server Express (kecuali saat dijalankan di environment test)
 const PORT = appConfig.port;
-if (process.env.NODE_ENV !== 'test') {
+if (process.env.NODE_ENV !== 'test' && !process.env.VITEST) {
   app.listen(PORT, async () => {
     const line = '━'.repeat(60);
     const dbStatus = await testDbConnection();
