@@ -51,9 +51,41 @@ export const getStatusColor = (statusCode) => {
   return '\x1b[37m';
 };
 
+/**
+ * Membersihkan teks input dari null byte, blok script/style, tag HTML, dan spasi tepi.
+ */
+export const sanitizeText = (value) => {
+  if (typeof value !== 'string') return value;
+  return value
+    .replace(/\0/g, '')
+    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
+    .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, '')
+    .replace(/<[^>]*>?/g, '')
+    .replace(/[<>]/g, '')
+    .trim();
+};
+
+/**
+ * Menjalankan sanitasi string pada field object (kecuali field sensitif seperti password).
+ */
+export const sanitizeObject = (data, excludedKeys = ['password']) => {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return data;
+  const cleaned = {};
+  for (const [key, val] of Object.entries(data)) {
+    if (typeof val === 'string' && !excludedKeys.includes(key)) {
+      cleaned[key] = sanitizeText(val);
+    } else {
+      cleaned[key] = val;
+    }
+  }
+  return cleaned;
+};
+
 export default {
   formatTimestamp,
   formatUptime,
   filterItems,
-  getStatusColor
+  getStatusColor,
+  sanitizeText,
+  sanitizeObject
 };

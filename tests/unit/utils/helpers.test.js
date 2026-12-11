@@ -3,7 +3,9 @@ import {
   filterItems,
   formatTimestamp,
   formatUptime,
-  getStatusColor
+  getStatusColor,
+  sanitizeObject,
+  sanitizeText
 } from '../../../utils/helpers.js';
 import { buku } from '../../fixtures/katalog.js';
 
@@ -50,5 +52,24 @@ describe('Warna status HTTP (getStatusColor)', () => {
     [100, '\x1b[37m']
   ])('mengembalikan kode warna ANSI yang sesuai untuk status %i', (status, color) => {
     expect(getStatusColor(status)).toBe(color);
+  });
+});
+
+describe('Sanitasi input (sanitizeText & sanitizeObject)', () => {
+  it('menghapus spasi tepi, tag HTML, dan blok script tanpa merusak teks valid', () => {
+    expect(sanitizeText('  Rizki Ramadan  ')).toBe('Rizki Ramadan');
+    expect(sanitizeText(' <b>tes</b> ')).toBe('tes');
+    expect(sanitizeText('<script>alert(1)</script>')).toBe('');
+    expect(sanitizeText('<img src=x onerror=alert(1)>')).toBe('');
+  });
+
+  it('membersihkan field string pada object kecuali password', () => {
+    const result = sanitizeObject({
+      nama: '  <b>Budi</b>  ',
+      password: '<pass>123'
+    });
+
+    expect(result.nama).toBe('Budi');
+    expect(result.password).toBe('<pass>123');
   });
 });

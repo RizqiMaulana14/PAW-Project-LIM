@@ -1,5 +1,12 @@
-// Middleware validasi request menggunakan library JOI
+// Middleware validasi request menggunakan library JOI dan sanitasi input server-side
 import Joi from 'joi';
+import { sanitizeObject } from '../utils/helpers.js';
+
+const MAX_PG_INT = 2147483647;
+const idParamAlternatives = Joi.alternatives().try(
+  Joi.number().integer().positive().max(MAX_PG_INT),
+  Joi.string().trim().min(1).max(50).pattern(/^(?!-?\d+$).+$/)
+);
 
 // Skema validasi tambah produk (POST /api/produk)
 export const createProductSchema = Joi.object({
@@ -27,9 +34,10 @@ export const createProductSchema = Joi.object({
     'string.base': 'Kode buku harus berupa teks.',
     'string.max': 'Kode buku maksimal 50 karakter.'
   }),
-  kategori_id: Joi.number().integer().positive().optional().allow(null, '').messages({
+  kategori_id: Joi.number().integer().positive().max(MAX_PG_INT).optional().allow(null, '').messages({
     'number.base': 'Kategori ID harus berupa angka bulat positif.',
-    'number.positive': 'Kategori ID harus berupa angka positif.'
+    'number.positive': 'Kategori ID harus berupa angka positif.',
+    'number.max': 'Kategori ID melebihi batas maksimum.'
   }),
   kategori: Joi.string().trim().max(100).optional().allow('', null),
   category: Joi.string().trim().max(100).optional().allow('', null),
@@ -45,8 +53,12 @@ export const createProductSchema = Joi.object({
   }),
   cover_bg: Joi.string().trim().max(255).optional().allow('', null),
   coverBg: Joi.string().trim().max(255).optional().allow('', null),
-  deskripsi: Joi.string().trim().optional().allow('', null),
-  description: Joi.string().trim().optional().allow('', null)
+  deskripsi: Joi.string().trim().max(2000).optional().allow('', null).messages({
+    'string.max': 'Deskripsi maksimal 2000 karakter.'
+  }),
+  description: Joi.string().trim().max(2000).optional().allow('', null).messages({
+    'string.max': 'Deskripsi maksimal 2000 karakter.'
+  })
 })
   .or('nama', 'title')
   .or('penulis', 'author')
@@ -67,8 +79,9 @@ export const updateProductSchema = Joi.object({
   }),
   author: Joi.string().trim().min(1).max(255).optional(),
   kode: Joi.string().trim().max(50).optional().allow('', null),
-  kategori_id: Joi.number().integer().positive().optional().allow(null, '').messages({
-    'number.base': 'Kategori ID harus berupa angka bulat positif.'
+  kategori_id: Joi.number().integer().positive().max(MAX_PG_INT).optional().allow(null, '').messages({
+    'number.base': 'Kategori ID harus berupa angka bulat positif.',
+    'number.max': 'Kategori ID melebihi batas maksimum.'
   }),
   kategori: Joi.string().trim().max(100).optional().allow('', null),
   category: Joi.string().trim().max(100).optional().allow('', null),
@@ -84,8 +97,12 @@ export const updateProductSchema = Joi.object({
   }),
   cover_bg: Joi.string().trim().max(255).optional().allow('', null),
   coverBg: Joi.string().trim().max(255).optional().allow('', null),
-  deskripsi: Joi.string().trim().optional().allow('', null),
-  description: Joi.string().trim().optional().allow('', null)
+  deskripsi: Joi.string().trim().max(2000).optional().allow('', null).messages({
+    'string.max': 'Deskripsi maksimal 2000 karakter.'
+  }),
+  description: Joi.string().trim().max(2000).optional().allow('', null).messages({
+    'string.max': 'Deskripsi maksimal 2000 karakter.'
+  })
 })
   .min(1)
   .messages({
@@ -94,23 +111,19 @@ export const updateProductSchema = Joi.object({
 
 // Skema validasi parameter ID/Kode produk (:id)
 export const productIdParamSchema = Joi.object({
-  id: Joi.alternatives().try(
-    Joi.number().integer().positive(),
-    Joi.string().trim().min(1).max(50)
-  ).required().messages({
-    'alternatives.types': 'Parameter ID/Kode produk harus berupa angka bulat positif atau string kode yang valid.',
+  id: idParamAlternatives.required().messages({
+    'alternatives.types': 'Parameter ID/Kode produk harus berupa angka bulat positif (maks. 2147483647) atau string kode yang valid.',
+    'alternatives.match': 'Parameter ID/Kode produk tidak valid atau melebihi batas.',
     'any.required': 'Parameter ID/Kode produk wajib disertakan pada URL.'
   })
 });
 
 // Skema validasi tambah transaksi peminjaman (POST /api/peminjaman)
 export const createLoanSchema = Joi.object({
-  bookId: Joi.alternatives().try(
-    Joi.number().integer().positive(),
-    Joi.string().trim().min(1)
-  ).required().messages({
+  bookId: idParamAlternatives.required().messages({
     'any.required': 'Parameter bookId wajib diisi.',
-    'alternatives.types': 'bookId harus berupa angka ID atau string kode buku.'
+    'alternatives.types': 'bookId harus berupa angka ID atau string kode buku.',
+    'alternatives.match': 'bookId tidak valid atau melebihi batas.'
   }),
   peminjamNama: Joi.string().trim().max(150).optional().allow('', null).messages({
     'string.base': 'Nama peminjam harus berupa teks.',
@@ -122,12 +135,10 @@ export const createLoanSchema = Joi.object({
 
 // Skema validasi parameter ID peminjaman (:id)
 export const loanIdParamSchema = Joi.object({
-  id: Joi.alternatives().try(
-    Joi.number().integer().positive(),
-    Joi.string().trim().min(1).max(50)
-  ).required().messages({
+  id: idParamAlternatives.required().messages({
     'any.required': 'Parameter ID peminjaman wajib disertakan.',
-    'alternatives.types': 'ID peminjaman harus berupa angka ID atau string kode.'
+    'alternatives.types': 'ID peminjaman harus berupa angka ID atau string kode.',
+    'alternatives.match': 'ID peminjaman tidak valid atau melebihi batas.'
   })
 });
 
@@ -167,17 +178,18 @@ export const createMemberSchema = Joi.object({
 
 // Skema validasi parameter ID member (:id)
 export const memberIdParamSchema = Joi.object({
-  id: Joi.number().integer().positive().required().messages({
+  id: Joi.number().integer().positive().max(MAX_PG_INT).required().messages({
     'number.base': 'ID member harus berupa angka bulat positif.',
     'number.positive': 'ID member harus berupa angka positif.',
+    'number.max': 'ID member melebihi batas maksimum.',
     'any.required': 'ID member wajib disertakan.'
   })
 });
 
-// Helper middleware validasi otomatis JOI
+// Helper middleware sanitasi & validasi otomatis JOI
 export const validate = (schema, source = 'body') => {
   return (req, res, next) => {
-    const dataToValidate = req[source];
+    const dataToValidate = sanitizeObject(req[source]);
     const { error, value } = schema.validate(dataToValidate, {
       abortEarly: false,
       stripUnknown: false

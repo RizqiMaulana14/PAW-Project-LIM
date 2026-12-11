@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   createLoanSchema,
+  createMemberSchema,
   createProductSchema,
   productIdParamSchema,
   updateProductSchema,
@@ -67,6 +68,38 @@ describe('Middleware validate (JOI)', () => {
     validate(createLoanSchema, 'body')({ body: { bookId: 7 } }, res, next);
 
     expect(next).toHaveBeenCalledTimes(2);
+  });
+
+  it('menolak ID numerik melebihi batas integer PostgreSQL pada productIdParamSchema', () => {
+    const res = createMockRes();
+    const next = vi.fn();
+
+    validate(productIdParamSchema, 'params')({ params: { id: '999999999999' } }, res, next);
+
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  it('mensanitasi tag HTML pada createMemberSchema dan menolak payload HTML kosong', () => {
+    const reqOk = {
+      body: { nama: ' <b>Rizki Ramadan</b> ', email: 'rizki@lim.ac.id', password: 'password123' }
+    };
+    const resOk = createMockRes();
+    const nextOk = vi.fn();
+    validate(createMemberSchema, 'body')(reqOk, resOk, nextOk);
+
+    expect(nextOk).toHaveBeenCalledOnce();
+    expect(reqOk.body.nama).toBe('Rizki Ramadan');
+
+    const reqBad = {
+      body: { nama: '<img src=x onerror=alert(1)>', penulis: 'Penguji' }
+    };
+    const resBad = createMockRes();
+    const nextBad = vi.fn();
+    validate(createProductSchema, 'body')(reqBad, resBad, nextBad);
+
+    expect(resBad.status).toHaveBeenCalledWith(400);
+    expect(nextBad).not.toHaveBeenCalled();
   });
 });
 

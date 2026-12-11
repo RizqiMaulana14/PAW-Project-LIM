@@ -1,5 +1,6 @@
-// Middleware validasi input chat pengguna untuk AI Assistant
+// Middleware validasi dan sanitasi input chat pengguna untuk AI Assistant
 import Joi from 'joi';
+import { sanitizeObject } from '../utils/helpers.js';
 
 const chatInputSchema = Joi.object({
   message: Joi.string().trim().min(1).max(500).required().messages({
@@ -12,7 +13,8 @@ const chatInputSchema = Joi.object({
 });
 
 export function validateChatInput(req, res, next) {
-  const { error, value } = chatInputSchema.validate(req.body, { abortEarly: false });
+  const sanitizedBody = sanitizeObject(req.body);
+  const { error, value } = chatInputSchema.validate(sanitizedBody, { abortEarly: false });
 
   if (error) {
     const errorMessages = error.details.map(d => d.message).join(' ');
