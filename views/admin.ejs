@@ -678,6 +678,18 @@
       }
     }
 
+    function escapeHtml(value) {
+      if (value === null || value === undefined) return '';
+      const map = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+      };
+      return String(value).replace(/[&<>"']/g, m => map[m]);
+    }
+
     function renderAdminTable(list) {
       const tbody = document.getElementById('adminTableBody');
       const countPill = document.getElementById('adminTableCountPill');
@@ -701,27 +713,33 @@
 
       tbody.innerHTML = list.map(b => {
         const isAvail = b.status === 'Tersedia';
-        const safeTitle = (b.nama || b.title || '').replace(/'/g, "\\'");
+        const safeId = escapeHtml(b.id);
+        const safeKode = escapeHtml(b.kode || 'BOK-' + b.id);
+        const safeTitle = escapeHtml(b.nama || b.title || '');
+        const safeAuthor = escapeHtml(b.penulis || b.author || '');
+        const safeCategory = escapeHtml(b.kategori || b.category || 'Umum');
+        const safeRak = escapeHtml(b.lokasi_rak || b.lokasiRak || 'Rak Umum');
+        const safeTahun = escapeHtml(b.tahun || 2024);
 
         return `
-          <tr class="hover:bg-slate-50/70 transition-colors admin-row" id="row-${b.id}">
+          <tr class="hover:bg-slate-50/70 transition-colors admin-row" id="row-${safeId}">
             <td class="px-5 py-3.5 font-mono whitespace-nowrap w-44 min-w-[150px]">
               <span class="inline-flex items-center px-3 py-1.5 rounded-xl bg-slate-100/90 text-slate-900 font-bold text-xs tracking-wider border border-slate-200/90 shadow-xs">
                 <i class="fa-solid fa-barcode text-[11px] text-slate-400 mr-2"></i>
-                ${b.kode || 'BOK-' + b.id}
+                ${safeKode}
               </span>
             </td>
             <td class="px-4 py-3.5 max-w-xs">
-              <div class="font-bold text-slate-900 truncate" title="${b.nama || b.title}">
-                ${b.nama || b.title}
+              <div class="font-bold text-slate-900 truncate" title="${safeTitle}">
+                ${safeTitle}
               </div>
               <div class="text-[11px] text-slate-400 truncate">
-                ${b.penulis || b.author} (${b.tahun || 2024})
+                ${safeAuthor} (${safeTahun})
               </div>
             </td>
             <td class="px-4 py-3.5">
               <span class="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
-                ${b.kategori || b.category || 'Umum'}
+                ${safeCategory}
               </span>
             </td>
             <td class="px-4 py-3.5">
@@ -737,29 +755,33 @@
               }
             </td>
             <td class="px-4 py-3.5 font-mono text-[11px] text-slate-500">
-              ${b.lokasi_rak || b.lokasiRak || 'Rak Umum'}
+              ${safeRak}
             </td>
             <td class="px-4 py-3.5 text-center font-mono text-slate-700">
-              ${b.tahun || 2024}
+              ${safeTahun}
             </td>
             <td class="px-4 py-3.5 text-right whitespace-nowrap">
               <div class="inline-flex items-center space-x-1.5">
                 <button 
-                  onclick="openDetailAdmin('${b.id}')" 
+                  data-id="${safeId}"
+                  onclick="openDetailAdmin(this.dataset.id)" 
                   title="Lihat Detail"
                   class="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 border border-slate-200 transition-colors"
                 >
                   <i class="fa-regular fa-eye text-xs"></i>
                 </button>
                 <button 
-                  onclick="openEditAdmin('${b.id}')" 
+                  data-id="${safeId}"
+                  onclick="openEditAdmin(this.dataset.id)" 
                   title="Ubah Data"
                   class="p-1.5 rounded-lg text-slate-500 hover:text-amber-600 hover:bg-amber-50 border border-slate-200 transition-colors"
                 >
                   <i class="fa-regular fa-pen-to-square text-xs"></i>
                 </button>
                 <button 
-                  onclick="openDeleteAdmin('${b.id}', '${safeTitle}')" 
+                  data-id="${safeId}"
+                  data-title="${safeTitle}"
+                  onclick="openDeleteAdmin(this.dataset.id, this.dataset.title)" 
                   title="Hapus Produk"
                   class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 transition-colors"
                 >

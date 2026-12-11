@@ -17,6 +17,19 @@ const __dirname = import.meta.dirname;
 
 // Inisialisasi Express App
 const app = express();
+app.disable('x-powered-by');
+
+// Header keamanan HTTP (Content Security Policy & proteksi dasar)
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+  );
+  next();
+});
 
 // Pasang middleware logger untuk mencatat request HTTP
 app.use(logger);

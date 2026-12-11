@@ -40,6 +40,19 @@ function setupLiveSearch() {
   });
 }
 
+// Escape karakter HTML untuk mencegah DOM XSS saat merender via innerHTML
+function escapeHtml(value) {
+  if (value === null || value === undefined) return '';
+  const map = {
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#039;'
+  };
+  return String(value).replace(/[&<>"']/g, m => map[m]);
+}
+
 function renderKatalogCards(booksList) {
   const bookGrid = document.getElementById('bookGrid');
   if (!bookGrid) return;
@@ -58,15 +71,22 @@ function renderKatalogCards(booksList) {
 
   bookGrid.innerHTML = booksList.map(book => {
     const isAvailable = book.status === 'Tersedia';
-    const safeTitle = (book.nama || book.title || '').replace(/'/g, "\\'");
+    const safeId = escapeHtml(book.id);
+    const safeTitle = escapeHtml(book.nama || book.title || '');
+    const safeAuthor = escapeHtml(book.penulis || book.author || '');
+    const safeCategory = escapeHtml(book.kategori || book.category || 'Umum');
+    const safeRak = escapeHtml(book.lokasiRak || book.lokasi_rak || 'Rak Umum');
+    const safeKode = escapeHtml(book.kode || '');
+    const safeTahun = escapeHtml(book.tahun || 2024);
+    const safeCoverBg = escapeHtml(book.coverBg || book.cover_bg || 'bg-slate-100');
 
     return `
-      <div class="bg-white border border-slate-200/90 hover:border-slate-300 rounded-2xl p-4 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between group book-card" id="card-${book.id}" data-id="${book.id}">
+      <div class="bg-white border border-slate-200/90 hover:border-slate-300 rounded-2xl p-4 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between group book-card" id="card-${safeId}" data-id="${safeId}">
         
-        <div class="h-44 rounded-xl ${book.coverBg || book.cover_bg || 'bg-slate-100'} p-3.5 flex flex-col justify-between relative overflow-hidden mb-3 border border-slate-100">
+        <div class="h-44 rounded-xl ${safeCoverBg} p-3.5 flex flex-col justify-between relative overflow-hidden mb-3 border border-slate-100">
           <div class="flex items-start justify-between relative z-10">
             <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-white/70 backdrop-blur-sm text-slate-700">
-              ${book.kategori || book.category || 'Umum'}
+              ${safeCategory}
             </span>
 
             ${isAvailable 
@@ -86,28 +106,28 @@ function renderKatalogCards(booksList) {
           </div>
 
           <div class="flex items-center justify-between text-[10px] text-slate-500 font-mono">
-            <span>${book.lokasiRak || book.lokasi_rak || 'Rak Umum'}</span>
-            <span>${book.kode || ''}</span>
+            <span>${safeRak}</span>
+            <span>${safeKode}</span>
           </div>
         </div>
 
         <div class="space-y-1 mb-3">
           <div class="flex items-center justify-between text-[11px] text-slate-400">
-            <span>Tahun: <strong class="text-slate-700">${book.tahun || 2024}</strong></span>
-            <span>Rak: <strong class="text-slate-700">${book.lokasiRak || book.lokasi_rak || 'Rak Umum'}</strong></span>
+            <span>Tahun: <strong class="text-slate-700">${safeTahun}</strong></span>
+            <span>Rak: <strong class="text-slate-700">${safeRak}</strong></span>
           </div>
-          <h3 class="text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-1 leading-snug cursor-pointer" onclick="openDetailModal('${book.id}')" title="${book.nama || book.title}">
-            ${book.nama || book.title}
+          <h3 class="text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-1 leading-snug cursor-pointer" data-id="${safeId}" onclick="openDetailModal(this.dataset.id)" title="${safeTitle}">
+            ${safeTitle}
           </h3>
-          <p class="text-xs text-slate-400 truncate">${book.penulis || book.author}</p>
+          <p class="text-xs text-slate-400 truncate">${safeAuthor}</p>
         </div>
 
         <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
-          <a href="/jadwal/${book.id}" class="py-2 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold text-center transition-colors">
+          <a href="/jadwal/${safeId}" class="py-2 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold text-center transition-colors">
             Jadwal
           </a>
           ${isAvailable 
-            ? `<a href="/jadwal/${book.id}?action=pinjam" class="py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold text-center shadow-sm transition-all">
+            ? `<a href="/jadwal/${safeId}?action=pinjam" class="py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold text-center shadow-sm transition-all">
                  Pinjam
                </a>`
             : `<button disabled class="py-2 px-3 rounded-xl bg-slate-100 text-slate-400 text-xs font-semibold text-center cursor-not-allowed border border-slate-200">
