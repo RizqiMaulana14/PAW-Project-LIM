@@ -1,7 +1,10 @@
+import jwt from 'jsonwebtoken';
 import request from 'supertest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import app from '../../app.js';
+import { authConfig } from '../../config/auth.js';
 import { testDbConnection } from '../../config/db.js';
+import { ROLES } from '../../config/rbac.js';
 import { Kategori, Peminjaman, Produk } from '../../models/index.js';
 import { buku, katalogList, kategoriList, loanActive, loanHistory } from '../fixtures/katalog.js';
 
@@ -19,6 +22,7 @@ vi.mock('../../models/index.js', () => ({
     findAll: vi.fn(),
     count: vi.fn()
   },
+  User: {},
   syncDatabase: vi.fn()
 }));
 
@@ -31,6 +35,18 @@ vi.mock('../../config/gemini.js', () => ({
   genAI: null,
   GEMINI_MODEL: 'gemini-test'
 }));
+
+const pustakawanToken = jwt.sign(
+  { id: 1, kode_anggota: 'ADM-001', nama: 'Admin Pustaka', email: 'admin@lim.ac.id', role: ROLES.PUSTAKAWAN },
+  authConfig.jwtSecret,
+  { expiresIn: '1h' }
+);
+
+const memberToken = jwt.sign(
+  { id: 2, kode_anggota: 'MBR-001', nama: 'Naya Aulia', email: 'naya@lim.ac.id', role: ROLES.MEMBER },
+  authConfig.jwtSecret,
+  { expiresIn: '1h' }
+);
 
 beforeEach(() => {
   vi.spyOn(console, 'log').mockImplementation(() => {});
@@ -45,11 +61,16 @@ beforeEach(() => {
 });
 
 describe('Integrasi Aplikasi Express (app.js & webRoutes)', () => {
-  it('GET /api/status berjalan melewati logger dan apiRoutes', async () => {
-    const res = await request(app).get('/api/status');
+  it('GET /api/status berjalan melewati logger dan apiRoutes untuk pustakawan', async () => {
+    const res = await request(app)
+      .get('/api/status')
+      .set('Cookie', `${authConfig.cookieName}=${pustakawanToken}`);
 
     expect(res.status).toBe(200);
     expect(res.body.status).toBe('success');
+    expect(res.headers['x-content-type-options']).toBe('nosniff');
+    expect(res.headers['x-frame-options']).toBe('DENY');
+    expect(res.headers['content-security-policy']).toContain("default-src 'self'");
   });
 
   it('GET /api/tidak-ada mengembalikan 404 JSON', async () => {
@@ -64,24 +85,37 @@ describe('Integrasi Aplikasi Express (app.js & webRoutes)', () => {
       .mockResolvedValueOnce([loanActive])
       .mockResolvedValueOnce([loanHistory]);
 
-    const resKatalog = await request(app).get('/katalog');
+    const resKatalog = await request(app)
+      .get('/katalog')
+      .set('Cookie', `${authConfig.cookieName}=${pustakawanToken}`);
     expect(resKatalog.status).toBe(200);
     expect(resKatalog.text).toContain('Negeri 5 Menara');
 
-    const resJadwal = await request(app).get('/jadwal/7');
+    const resJadwal = await request(app)
+      .get('/jadwal/7')
+      .set('Cookie', `${authConfig.cookieName}=${pustakawanToken}`);
     expect(resJadwal.status).toBe(200);
 
-    const resLog = await request(app).get('/log-peminjaman');
+    const resLog = await request(app)
+      .get('/log-peminjaman')
+      .set('Cookie', `${authConfig.cookieName}=${pustakawanToken}`);
     expect(resLog.status).toBe(200);
 
-    const resAdmin = await request(app).get('/admin');
+    const resAdmin = await request(app)
+      .get('/admin')
+      .set('Cookie', `${authConfig.cookieName}=${pustakawanToken}`);
     expect(resAdmin.status).toBe(200);
   });
 
-  it('GET route web yang tidak dikenal mengarahkan ke /katalog', async () => {
-    const res = await request(app).get('/halaman-tidak-ada');
+  it('GET route web yang tidak dikenal mengarahkan sesuai status autentikasi dan role', async () => {
+    const resGuest = await request(app).get('/halaman-tidak-ada');
+    expect(resGuest.status).toBe(302);
+    expect(resGuest.headers.location).toBe('/login');
 
-    expect(res.status).toBe(302);
-    expect(res.headers.location).toBe('/katalog');
+    const resMember = await request(app)
+      .get('/halaman-tidak-ada')
+      .set('Cookie', `${authConfig.cookieName}=${memberToken}`);
+    expect(resMember.status).toBe(302);
+    expect(resMember.headers.location).toBe('/katalog');
   });
 });
