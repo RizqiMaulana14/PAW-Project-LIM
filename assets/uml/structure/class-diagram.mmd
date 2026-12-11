@@ -1,0 +1,133 @@
+classDiagram
+direction LR
+
+class User {
+  +int id
+  +string kode_anggota
+  +string nama
+  +string email
+  +string password
+  +string role
+}
+
+class Kategori {
+  +int id
+  +string nama
+  +string deskripsi
+}
+
+class Produk {
+  +int id
+  +string kode
+  +string nama
+  +string penulis
+  +int kategori_id
+  +string status
+  +string lokasi_rak
+  +int tahun
+  +string cover_bg
+  +string deskripsi
+}
+
+class Peminjaman {
+  +int id
+  +string kode
+  +int produk_id
+  +int user_id
+  +string peminjam_nama
+  +string tanggal_pinjam
+  +string tanggal_kembali
+  +string sisa_waktu
+  +string status
+  +string catatan
+}
+
+class AuthMiddleware {
+  +extractUser(req, res, next)
+  +requireAuth(req, res, next)
+  +authorize(permissions)
+}
+
+class ValidateMiddleware {
+  +validate(schema, source)
+  +createProductSchema
+  +updateProductSchema
+  +createLoanSchema
+  +loginSchema
+  +createMemberSchema
+}
+
+class ValidateChatInput {
+  +validateChatInput(req, res, next)
+}
+
+class Helpers {
+  +sanitizeText(value) string
+  +sanitizeObject(data, excludedKeys) object
+  +filterItems(items, query, fields) List
+  +formatTimestamp(date) string
+  +formatUptime(seconds) string
+}
+
+class AuthController {
+  +login(req, res)
+  +logout(req, res)
+  +getMe(req, res)
+}
+
+class MemberController {
+  +getMembers(req, res)
+  +createMember(req, res)
+  +deleteMember(req, res)
+}
+
+class ApiControllers {
+  +getStatus(req, res)
+  +getProduk(req, res)
+  +getProdukById(req, res)
+  +createProduk(req, res)
+  +updateProduk(req, res)
+  +deleteProduk(req, res)
+  +getKategori(req, res)
+  +getPeminjaman(req, res)
+  +createPeminjaman(req, res)
+  +cancelPeminjaman(req, res)
+}
+
+class HomeController {
+  +getLoginPage(req, res)
+  +getKatalog(req, res)
+  +getJadwalPinjam(req, res)
+  +getLogPeminjaman(req, res)
+  +getAdminPanel(req, res)
+  +getAdminMembers(req, res)
+}
+
+class ChatController {
+  +postChatMessage(req, res)
+}
+
+class GeminiService {
+  +buildLibraryContext() string
+  +generateChatResponse(userMessage) string
+}
+
+Kategori "1" --> "0..*" Produk : mengelompokkan
+Produk "1" --> "0..*" Peminjaman : dicatat pada
+User "1" --> "0..*" Peminjaman : mengajukan
+AuthController --> User : autentikasi JWT dan bcrypt
+MemberController --> User : CRUD member
+ApiControllers --> Produk : CRUD buku
+ApiControllers --> Kategori : baca/buat kategori
+ApiControllers --> Peminjaman : kelola transaksi
+HomeController --> Produk : render katalog dan admin
+HomeController --> Peminjaman : render jadwal dan log
+HomeController --> User : render kelola member
+ChatController --> GeminiService : proses pertanyaan AI
+GeminiService --> Produk : muat konteks katalog
+GeminiService --> Kategori : muat konteks kategori
+ValidateMiddleware --> Helpers : sanitasi sebelum validasi
+ValidateChatInput --> Helpers : sanitasi pesan chat
+ApiControllers ..> AuthMiddleware : diproteksi RBAC
+MemberController ..> AuthMiddleware : khusus pustakawan
+ChatController ..> AuthMiddleware : wajib login

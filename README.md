@@ -31,7 +31,7 @@ Setiap milestone pengembangan didokumentasikan secara terpisah pada direktori `d
 | **Week 11 (Testing & Coverage)** | Implementasi Unit Testing, Integration Testing, dan Code Coverage | [docs/README-Week11-Testing.md](docs/README-Week11-Testing.md) |
 | **Week 12 (Web Security)** | Validasi Input Server-Side, Sanitasi, HTML Escaping, SQLi, XSS, & CSP | [docs/README-Week12-Security.md](docs/README-Week12-Security.md) |
 
-> Dokumentasi tugas tambahan juga tersedia di [tugas/Tugas8.md](tugas/Tugas8.md), laporan pengujian Week 11 di [tugas/week11-tugas.md](tugas/week11-tugas.md), dan laporan pengujian keamanan Week 12 di [tugas/week12-tugas.md](tugas/week12-tugas.md).
+> Dokumentasi tugas tambahan juga tersedia di [tugas/Tugas8.md](tugas/Tugas8.md), laporan pengujian Week 11 di [tugas/week11-tugas.md](tugas/week11-tugas.md), laporan pengujian keamanan Week 12 di [tugas/week12-tugas.md](tugas/week12-tugas.md), serta kumpulan **Structural & Behavioral Diagram UML** di [assets/uml/diagram-uml.md](assets/uml/diagram-uml.md).
 
 ---
 
@@ -51,6 +51,7 @@ Setiap milestone pengembangan didokumentasikan secara terpisah pada direktori `d
 
 ```text
 LIM/
+├── assets/                 # Diagram UML (Structural & Behavioral) berbasis Mermaid
 ├── config/                 # Konfigurasi app, auth/JWT, RBAC, PostgreSQL, & Gemini API
 ├── controllers/            # Logika handler web EJS, REST API, auth, member, & AI chat
 ├── database/               # Skema SQL PostgreSQL (schema_postgres.sql)

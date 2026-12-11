@@ -1,0 +1,25 @@
+sequenceDiagram
+  actor T as Pengembang / Penguji
+  participant V as Vitest (npm test)
+  participant IT as Integration Test (app / produk / peminjaman / chat)
+  participant ST as Supertest
+  participant APP as Express App + Auth & Validate Middleware
+  participant CTRL as Controllers & GeminiService
+  participant MOCK as Mock Sequelize & Gemini SDK
+
+  T->>V: Jalankan npm test
+  V->>IT: Eksekusi suite unit & integration test (70 test)
+  IT->>IT: Sign JWT token uji (pustakawan / member)
+  IT->>MOCK: Siapkan mock return value (Produk, Kategori, Peminjaman, genAI)
+  IT->>ST: Kirim request HTTP + Cookie / Bearer Token
+  ST->>APP: Request ke endpoint (/api/produk, /api/peminjaman, /api/chat, web)
+  APP->>APP: Pasang header keamanan (CSP, nosniff, DENY)
+  APP->>APP: extractUser, requireAuth, authorize, sanitizeObject & Joi
+  APP->>CTRL: Teruskan ke handler controller
+  CTRL->>MOCK: Panggil model Sequelize / generateContent tiruan
+  MOCK-->>CTRL: Data fixture / error simulasi
+  CTRL-->>APP: Respons JSON / HTML
+  APP-->>ST: Status HTTP, headers, & body
+  ST-->>IT: Hasil respons HTTP
+  IT->>IT: Assert status (200/201/400/401/403/404), body, & header CSP
+  V-->>T: Laporan kelulusan (10 file, 70 test passed)

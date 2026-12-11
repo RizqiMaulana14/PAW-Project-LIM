@@ -1,0 +1,47 @@
+flowchart TB
+  subgraph PVIEW["views/ & public/"]
+    V1["login.ejs, katalog.ejs, jadwal.ejs, log.ejs, admin.ejs, adminMembers.ejs"]
+    V2["partials/ (head, sidebar, chatWidget)"]
+    V3["public/index.js, public/style.css"]
+  end
+
+  subgraph PRT["routes/"]
+    R1["webRoutes.js, authRoutes.js, memberRoutes.js, apiRoutes.js, chat.routes.js"]
+  end
+
+  subgraph PMW["middlewares/"]
+    M1["logger.js, auth.js, validate.js, validateChatInput.js"]
+  end
+
+  subgraph PCT["controllers/"]
+    C1["homeController.js, authController.js, memberController.js, apiControllers.js, chat.controller.js"]
+  end
+
+  subgraph PSV["services/ & utils/"]
+    S1["services/gemini.service.js"]
+    U1["utils/helpers.js"]
+  end
+
+  subgraph PMD["models/, config/, database/, seeders/"]
+    D1["models/ (index, user, kategori, produk, peminjaman)"]
+    D2["config/ (appConfig, auth, db, gemini, rbac)"]
+    D3["database/schema_postgres.sql & seeders/seed.js"]
+  end
+
+  subgraph PTS["tests/"]
+    T1["unit/, integration/, fixtures/, setup/"]
+  end
+
+  PVIEW -. "HTTP / & /api" .-> PRT
+  PRT --> PMW
+  PRT --> PCT
+  PMW --> U1
+  PMW --> D2
+  PCT --> PSV
+  PCT --> PMD
+  PSV --> PMD
+  PTS --> PRT
+  PTS --> PMW
+  PTS --> PCT
+  PTS --> PSV
+  PTS --> U1

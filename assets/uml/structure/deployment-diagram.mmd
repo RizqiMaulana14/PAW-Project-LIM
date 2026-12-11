@@ -1,0 +1,27 @@
+flowchart LR
+  subgraph N1["Perangkat Klien (Browser)"]
+    BR["Web Browser (Render EJS, Tailwind CDN, public/index.js)"]
+  end
+
+  subgraph N2["Server Aplikasi (localhost / Node.js)"]
+    NODE["Node.js + Express.js (app.js, Port 3000)"]
+    ENV[".env (DB Config, JWT_SECRET, GEMINI_API_KEY)"]
+  end
+
+  subgraph N3["Server Basis Data"]
+    PG[("PostgreSQL (db_lim_library, Port 5432)")]
+  end
+
+  subgraph N4["Layanan Cloud Eksternal"]
+    GEMINI["Google Gemini API (HTTPS)"]
+  end
+
+  subgraph N5["Lingkungan Pengujian"]
+    VITEST["npm test (Vitest + Supertest + @vitest/coverage-v8)"]
+  end
+
+  BR -- "HTTP :3000 (HTML / JSON + HttpOnly Cookie)" --> NODE
+  NODE -- "TCP :5432 (Sequelize + pg)" --> PG
+  NODE -. "membaca konfigurasi" .-> ENV
+  NODE -. "HTTPS (AI Chat Request)" .-> GEMINI
+  VITEST -. "menguji unit & integrasi Express" .-> NODE

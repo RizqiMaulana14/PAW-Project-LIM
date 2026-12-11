@@ -1,0 +1,25 @@
+flowchart TD
+  S((Mulai)) --> A["Pengguna membuka /katalog & memilih buku"]
+  A --> B["Buka halaman /jadwal/:id & pilih tanggal pinjam"]
+  B --> C{"Jadwal bentrok di UI?"}
+  C -- "Ya" --> D["Tampilkan peringatan konflik jadwal"]
+  D --> B
+  C -- "Tidak" --> E["Klik Konfirmasi & kirim POST /api/peminjaman"]
+  E --> F{"Autentikasi JWT & RBAC valid?"}
+  F -- "Tidak (401/403)" --> G["Tolak akses / arahkan ke login"]
+  F -- "Ya" --> H["Sanitasi input (sanitizeObject) & validasi Joi"]
+  H --> I{"Data request valid?"}
+  I -- "Tidak (400)" --> J["Kirim 400 Bad Request beserta detail error"]
+  I -- "Ya" --> K["Query buku di PostgreSQL (Produk.findOne)"]
+  K --> L{"Buku ditemukan?"}
+  L -- "Tidak (404)" --> M["Kirim 404 Buku tidak ditemukan"]
+  L -- "Ya" --> N{"Status buku 'Tersedia'?"}
+  N -- "Tidak (Dipinjam)" --> O["Kirim 400 Buku sedang tidak tersedia"]
+  N -- "Ya" --> P["Simpan transaksi baru ke tabel peminjaman"]
+  P --> Q["Update status buku di tabel produk menjadi 'Dipinjam'"]
+  Q --> R["Kirim 201 Created & redirect ke /log-peminjaman"]
+  G --> Z((Selesai))
+  J --> Z
+  M --> Z
+  O --> Z
+  R --> Z

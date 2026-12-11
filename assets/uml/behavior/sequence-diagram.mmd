@@ -1,0 +1,39 @@
+sequenceDiagram
+  actor U as Pengguna (Member / Pustakawan)
+  participant B as Browser (EJS & public/index.js)
+  participant MW as Auth, RBAC & Validate (Joi + Sanitasi)
+  participant API as ApiControllers / ChatController
+  participant GS as GeminiService
+  participant DB as PostgreSQL (Sequelize ORM)
+  participant LLM as Google Gemini API
+
+  Note over U,LLM: Skenario 1 — Transaksi Peminjaman Buku
+  U->>B: Pilih tanggal & klik Konfirmasi Peminjaman
+  B->>MW: POST /api/peminjaman + Cookie JWT
+  MW->>MW: extractUser, requireAuth, authorize(LOANS_CREATE)
+  MW->>MW: sanitizeObject & validasi createLoanSchema
+  MW->>API: createPeminjaman(req, res)
+  API->>DB: Produk.findOne({ id / kode })
+  DB-->>API: Data buku (status: Tersedia)
+  API->>DB: Peminjaman.create(...)
+  DB-->>API: Record peminjaman baru (LOAN-xxx)
+  API->>DB: book.update({ status: 'Dipinjam' })
+  DB-->>API: OK
+  API-->>B: 201 Created (JSON)
+  B-->>U: Tampilkan toast & arahkan ke /log-peminjaman
+
+  Note over U,LLM: Skenario 2 — Tanya Asisten Pustaka AI
+  U->>B: Ketik pertanyaan di Chat Widget & kirim
+  B->>B: appendUserBubble(escapeHtml(text))
+  B->>MW: POST /api/chat + Cookie JWT
+  MW->>MW: requireAuth, authorize(CHAT_USE), validateChatInput
+  MW->>API: postChatMessage(req, res)
+  API->>GS: generateChatResponse(message)
+  GS->>DB: Produk.findAll (include Kategori)
+  DB-->>GS: Daftar koleksi buku real-time
+  GS->>LLM: generateContent(systemInstruction + context + user_query)
+  LLM-->>GS: Teks jawaban AI
+  GS-->>API: reply
+  API-->>B: 200 OK { success: true, data: { reply } }
+  B->>B: appendAiBubble(escapeHtml(reply))
+  B-->>U: Tampilkan jawaban aman di UI

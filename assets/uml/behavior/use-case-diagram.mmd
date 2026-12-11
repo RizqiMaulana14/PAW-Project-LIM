@@ -1,0 +1,43 @@
+flowchart LR
+  M(["Member"])
+  P(["Pustakawan"])
+  AI(["Google Gemini API"])
+  T(["Pengembang / Penguji"])
+
+  subgraph SYS["Sistem Pustaka LIM (Library Integrated Management)"]
+    UC1(["Login & Logout JWT"])
+    UC2(["Cari & Lihat Katalog Buku"])
+    UC3(["Cek Jadwal & Pinjam Buku"])
+    UC4(["Lihat Log & Batalkan Peminjaman"])
+    UC5(["Tanya Asisten Pustaka AI"])
+    UC6(["Kelola Koleksi Buku (CRUD)"])
+    UC7(["Kelola Data Member"])
+    UC8(["Pantau Status Server & DB"])
+    UC9(["Validasi, Sanitasi, & RBAC"])
+    UC10(["Jalankan Unit & Integration Test"])
+    UC11(["Uji Keamanan (SQLi, XSS, Escaping)"])
+  end
+
+  M --> UC1
+  M --> UC2
+  M --> UC3
+  M --> UC4
+  M --> UC5
+
+  P --> UC1
+  P --> UC2
+  P --> UC3
+  P --> UC4
+  P --> UC5
+  P --> UC6
+  P --> UC7
+  P --> UC8
+
+  T --> UC10
+  T --> UC11
+
+  UC3 -. "include" .-> UC9
+  UC5 -. "include" .-> UC9
+  UC6 -. "include" .-> UC9
+  UC7 -. "include" .-> UC9
+  UC5 --> AI

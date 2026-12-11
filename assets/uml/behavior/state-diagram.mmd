@@ -1,0 +1,17 @@
+stateDiagram-v2
+  [*] --> Tersedia : Buku ditambahkan (POST /api/produk)
+
+  Tersedia --> Dipinjam : Konfirmasi peminjaman (POST /api/peminjaman)
+  Dipinjam --> Tersedia : Peminjaman dibatalkan (DELETE /api/peminjaman/:id) atau dikembalikan
+
+  state Dipinjam {
+    [*] --> SedangDipinjam
+    SedangDipinjam --> JatuhTempo : Melewati batas tanggal kembali
+    SedangDipinjam --> Dibatalkan : Dibatalkan oleh peminjam / pustakawan
+    SedangDipinjam --> Dikembalikan : Buku dikembalikan
+    JatuhTempo --> Dikembalikan : Buku dikembalikan
+    Dibatalkan --> [*]
+    Dikembalikan --> [*]
+  }
+
+  Tersedia --> [*] : Buku dihapus (DELETE /api/produk/:id)

@@ -1,0 +1,44 @@
+flowchart LR
+  subgraph BROWSER["Browser (Klien)"]
+    VIEWS["EJS Views (login, katalog, jadwal, log, admin, adminMembers)"]
+    CHATUI["partials/chatWidget.ejs (escapeHtml)"]
+    CLIENTJS["public/index.js (Live Search & escapeHtml)"]
+  end
+
+  subgraph SERVER["Server Node.js + Express (app.js)"]
+    SEC["Security Headers (CSP, X-Frame-Options, nosniff)"]
+    LOG["middlewares/logger.js"]
+    AUTH["middlewares/auth.js (JWT HttpOnly & RBAC)"]
+    VAL["middlewares/validate.js & validateChatInput.js (Joi + Sanitasi)"]
+    ROUTES["routes/ (webRoutes, authRoutes, memberRoutes, apiRoutes, chat.routes)"]
+    CTRL["controllers/ (home, auth, member, api, chat)"]
+    SERV["services/gemini.service.js (Context Builder & Guardrail)"]
+    ORM["models/index.js (Sequelize ORM)"]
+  end
+
+  subgraph DATA["Basis Data"]
+    PG[("PostgreSQL: users, kategori, produk, peminjaman")]
+  end
+
+  subgraph EXT["Layanan AI Eksternal"]
+    GEMINI["Google Gemini API (HTTPS)"]
+  end
+
+  subgraph TESTS["Pengujian Otomatis (Vitest + Supertest)"]
+    UNIT["tests/unit/ (utils, services, controllers)"]
+    INTEG["tests/integration/ (app, produk, peminjaman, chat)"]
+  end
+
+  VIEWS --> CLIENTJS
+  VIEWS --> CHATUI
+  CLIENTJS -- "HTTP + JSON / Cookie JWT" --> SEC
+  CHATUI -- "POST /api/chat" --> SEC
+  SEC --> LOG --> AUTH --> ROUTES
+  ROUTES --> VAL --> CTRL
+  CTRL --> SERV
+  CTRL --> ORM
+  SERV --> ORM
+  ORM -- "Parameterized Query" --> PG
+  SERV -. "HTTPS + API Key" .-> GEMINI
+  INTEG -- "Supertest HTTP" --> SEC
+  UNIT -. "Mock Sequelize & Gemini" .-> CTRL
