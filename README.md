@@ -1,6 +1,6 @@
 # Pustaka LIM — Library Integrated Management
 
-Aplikasi web manajemen perpustakaan berbasis **Node.js**, **Express.js**, **EJS**, **Tailwind CSS**, **PostgreSQL (Sequelize ORM)**, **Google Gemini AI**, serta dilengkapi **Unit Testing & Integration Testing (Vitest + Supertest)**.
+Pustaka LIM (Library Integrated Management) merupakan aplikasi web manajemen perpustakaan yang dikembangkan sebagai project berkelanjutan mata kuliah Praktikum Pengembangan Aplikasi Web (PPAW) oleh Kelompok 2. Aplikasi ini dibangun menggunakan Node.js, Express.js, EJS, Tailwind CSS, dan PostgreSQL (Sequelize ORM) untuk mengelola katalog buku, kategori, peminjaman, serta data member dengan sistem autentikasi JWT & RBAC (pustakawan dan member). Selain itu, aplikasi ini juga terintegrasi dengan Google Gemini AI sebagai asisten chat, menerapkan validasi dan sanitasi keamanan web (Joi, HTML escaping, CSP), serta dilengkapi unit dan integration testing menggunakan Vitest dan Supertest.
 
 Repository ini merupakan **Project Berkelanjutan** mata kuliah Praktikum Pengembangan Aplikasi Web (**PPAW**) oleh **Kelompok 2**.
 
@@ -13,7 +13,7 @@ Repository ini merupakan **Project Berkelanjutan** mata kuliah Praktikum Pengemb
 | 1 | Rizqi Maulana Fitrah | `20240140113` |
 | 2 | Muhammad Rasyid Ridha Aqimuddin | `20240140151` |
 | 3 | Rizki Fadhil Budiastanto | `20240140112` |
-| 4 | Akhmad Rezky Utama | `20240140161` |
+| 4 | Akhmad Rezky Utama | `20240140261` |
 | 5 | Faid Arya Pamungkas | `20240140108` |
 | 6 | Muhammad Lutfi Sirajul Huda | `20240140134` |
 
