@@ -1,0 +1,153 @@
+# Pustaka LIM — Library Integrated Management
+
+Aplikasi web manajemen perpustakaan berbasis **Node.js**, **Express.js**, **EJS**, **Tailwind CSS**, **PostgreSQL (Sequelize ORM)**, **Google Gemini AI**, serta dilengkapi **Unit Testing & Integration Testing (Vitest + Supertest)**.
+
+Repository ini merupakan **Project Berkelanjutan** mata kuliah Praktikum Pengembangan Aplikasi Web (**PPAW**) oleh **Kelompok 2**.
+
+---
+
+## Anggota Kelompok 2
+
+| No | Nama Mahasiswa | NIM |
+| :-: | :--- | :-: |
+| 1 | Rizqi Maulana Fitrah | `20240140113` |
+| 2 | Muhammad Rasyid Ridha Aqimuddin | `20240140151` |
+| 3 | Rizki Fadhil Budiastanto | `20240140112` |
+| 4 | Akhmad Rezky Utama | `20240140161` |
+| 5 | Faid Arya Pamungkas | `20240140108` |
+| 6 | Muhammad Lutfi Sirajul Huda | `20240140134` |
+
+---
+
+## Dokumentasi README Tiap Pekan
+
+Setiap milestone pengembangan didokumentasikan secara terpisah pada direktori `docs/`:
+
+| Pekan / Tahap | Topik | Dokumentasi |
+| :--- | :--- | :--- |
+| **Week 7** | Integrasi Frontend, REST API, dan Middleware Logger | [docs/README-Week7.md](docs/README-Week7.md) |
+| **Project Berkelanjutan (Database & CRUD)** | Integrasi Database PostgreSQL (Sequelize ORM) dan Implementasi CRUD | [docs/README-Week8-CRUD.md](docs/README-Week8-CRUD.md) |
+| **Project Berkelanjutan (Generative AI)** | Integrasi Generative AI menggunakan Google Gemini & Guardrails | [docs/README-Week9-10-Gemini.md](docs/README-Week9-10-Gemini.md) |
+| **Week 11 (Testing & Coverage)** | Implementasi Unit Testing, Integration Testing, dan Code Coverage | [docs/README-Week11-Testing.md](docs/README-Week11-Testing.md) |
+| **Week 12 (Web Security)** | Validasi Input Server-Side, Sanitasi, HTML Escaping, SQLi, XSS, & CSP | [docs/README-Week12-Security.md](docs/README-Week12-Security.md) |
+
+> Dokumentasi tugas tambahan juga tersedia di [tugas/Tugas8.md](tugas/Tugas8.md), laporan pengujian Week 11 di [tugas/week11-tugas.md](tugas/week11-tugas.md), dan laporan pengujian keamanan Week 12 di [tugas/week12-tugas.md](tugas/week12-tugas.md).
+
+---
+
+## Ringkasan Teknologi
+
+- **Backend**: Node.js (ESM), Express.js (`^5.3.0`)
+- **View Engine & Styling**: EJS (`^7.0.2`), Tailwind CSS (via CDN)
+- **Database & ORM**: PostgreSQL (`pg`) + Sequelize (`^6.37.8`)
+- **Validasi & Keamanan**: Joi (`^18.3.2`), sanitasi input server-side (`sanitizeText`/`sanitizeObject`), HTML escaping (`<%= %>` & `escapeHtml`), *parameterized query* Sequelize, serta security headers & Content Security Policy (CSP)
+- **Autentikasi & Otorisasi**: JWT (`jsonwebtoken`) via HttpOnly Cookie, `bcrypt`, & RBAC (`pustakawan`, `member`)
+- **Generative AI**: Google Gemini API (`@google/generative-ai`)
+- **Testing & Coverage**: Vitest (`5.1.2`), Supertest (`^7.3.2`), `@vitest/coverage-v8` (`5.1.2`)
+
+---
+
+## Struktur Folder Project
+
+```text
+LIM/
+├── config/                 # Konfigurasi app, auth/JWT, RBAC, PostgreSQL, & Gemini API
+├── controllers/            # Logika handler web EJS, REST API, auth, member, & AI chat
+├── database/               # Skema SQL PostgreSQL (schema_postgres.sql)
+├── docs/                   # README dokumentasi tiap pekan
+├── middlewares/            # Logger HTTP, sanitasi & validasi Joi, autentikasi JWT, & RBAC
+├── models/                 # Model Sequelize (User, Kategori, Produk, Peminjaman)
+├── public/                 # Aset statis frontend (index.js dengan DOM escaping, style.css)
+├── routes/                 # Routing web EJS, API CRUD, auth, member, & chat AI
+├── seeders/                # Seeder data awal idempoten (seed.js)
+├── services/               # Service komunikasi Google Gemini & context builder
+├── tests/                  # Unit test, integration test, fixtures, & setup Vitest
+├── tugas/                  # Laporan tugas mingguan & screenshot pengujian
+├── utils/                  # Fungsi helper (timestamp WIB, uptime, filter, sanitasi, warna status)
+├── views/                  # Template EJS & partials (navbar, sidebar, chatWidget, dll.)
+├── .env.example            # Contoh environment variables
+├── app.js                  # Entry point Express.js
+├── package.json            # Metadata project, dependencies, dan scripts
+└── vitest.config.js        # Konfigurasi Vitest & V8 code coverage
+```
+
+---
+
+## Cara Menjalankan Project
+
+### 1. Instalasi Dependencies
+
+```bash
+npm install
+```
+
+### 2. Konfigurasi Environment (`.env`)
+
+Salin `.env.example` menjadi `.env`, lalu sesuaikan kredensial PostgreSQL, `JWT_SECRET`, dan `GEMINI_API_KEY`:
+
+```bash
+cp .env.example .env
+```
+
+Variabel yang digunakan pada `.env`:
+
+```env
+PORT=3000
+NODE_ENV=development
+APP_NAME="Library Integrated Management (LIM)"
+
+DB_DIALECT=postgres
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_USER=postgres
+DB_PASSWORD=your_postgres_password
+DB_NAME=db_lim_library
+
+GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_MODEL=gemini-2.5-flash
+
+JWT_SECRET=your_jwt_secret_key_here
+JWT_EXPIRES_IN=1d
+```
+
+> Pastikan file `.env` tidak di-commit ke repository (sudah tercantum pada `.gitignore`).
+
+### 3. Persiapan Database & Seeding
+
+Pastikan database PostgreSQL (`db_lim_library`) sudah dibuat, kemudian jalankan seeder untuk sinkronisasi tabel dan pengisian data awal:
+
+```bash
+npm run seed
+```
+
+Akun bawaan hasil seeder (`seeders/seed.js`):
+- **Pustakawan**: `pustakawan@lim.ac.id` / `pustakawan123`
+- **Member**: `naya@lim.ac.id` / `member123`
+
+### 4. Menjalankan Server
+
+```bash
+# Mode development (nodemon)
+npm run dev
+
+# Mode produksi
+npm start
+```
+
+Akses aplikasi melalui browser di `http://localhost:3000`.
+
+### 5. Menjalankan Pengujian
+
+```bash
+# Semua test (unit + integration)
+npm test
+
+# Hanya unit test
+npm run test:unit
+
+# Hanya integration test
+npm run test:integration
+
+# Pengukuran code coverage
+npm run coverage
+```
