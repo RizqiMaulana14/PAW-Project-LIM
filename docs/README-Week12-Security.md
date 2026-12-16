@@ -57,14 +57,14 @@ npm test
 
 ---
 
-## Dokumentasi & Screenshot Pengujian (`tugas/`)
+## Dokumentasi & Screenshot Pengujian (`tugas/tugas12/`)
 
 Laporan lengkap beserta seluruh bukti screenshot (*Sebelum vs Sesudah Perbaikan*) tersedia di [tugas/week12-tugas.md](../tugas/week12-tugas.md):
-- `image-3.png`, `image-8.png`, `image-14.png` — Validasi Input Server-Side (`400 Bad Request` input kosong, tipe data salah, tahun > 2100, dan ID integer overflow).
-- `image-4.png`, `image-11.png` — Sanitasi Input (*Sebelum vs Sesudah* tag HTML dibersihkan).
-- `image-9.png`, `image-10.png` — Perbandingan HTML Escaping (`<%= %>` vs `<%- %>`) dengan payload `<b>apa gitu</b>` dan `<img src=x onerror=alert(1)>`.
-- `image-5.png` — Pengujian SQL Injection (`' OR '1'='1`) pada pencarian katalog (**AMAN**).
-- `image-6.png`, `image-7.png`, `image-12.png`, `image-13.png` — Pengujian XSS pada Chat AI (**AMAN**), panel Admin sebelum perbaikan (**RENTAN**), serta tampilan katalog & penolakan API sesudah perbaikan (**AMAN**).
+- `w12-1a-validasi-input-kosong-tipe.png`, `w12-1b-validasi-tahun-besar.png`, `w12-1c-validasi-id-overflow.png` — Validasi Input Server-Side (`400 Bad Request` input kosong, tipe data salah, tahun > 2100, dan ID integer overflow).
+- `w12-2a-sanitasi-sebelum.png`, `w12-2b-sanitasi-sesudah.png` — Sanitasi Input (*Sebelum vs Sesudah* tag HTML dibersihkan).
+- `w12-3a-escaping-bold.png`, `w12-3b-escaping-img-onerror.png` — Perbandingan HTML Escaping (`<%= %>` vs `<%- %>`) dengan payload `<b>apa gitu</b>` dan `<img src=x onerror=alert(1)>`.
+- `w12-4-sql-injection-katalog.png` — Pengujian SQL Injection (`' OR '1'='1`) pada pencarian katalog (**AMAN**).
+- `w12-5a-xss-chat-aman.png`, `w12-5b-xss-admin-sebelum.png`, `w12-5c-xss-katalog-sesudah.png`, `w12-5d-xss-ditolak-api.png` — Pengujian XSS pada Chat AI (**AMAN**), panel Admin sebelum perbaikan (**RENTAN**), serta tampilan katalog & penolakan API sesudah perbaikan (**AMAN**).
 
 ---
 

@@ -31,7 +31,7 @@ Pengujian dilakukan langsung melalui **Postman** ke endpoint `POST /api/produk` 
   ```
   - **Respons (`400 Bad Request`):** Middleware Joi (`createProductSchema` di `middlewares/validate.js`) menolak request dengan pesan per field: `"Penulis buku tidak boleh kosong."` dan `"Tahun terbit harus berupa angka."`, sehingga data invalid tidak tersimpan ke database.
 
-  ![Validasi server-side input kosong dan tipe data salah](image-3.png)
+  ![Validasi server-side input kosong dan tipe data salah](tugas12/w12-1a-validasi-input-kosong-tipe.png)
 
 - **Payload 2 (Angka sangat besar pada field `tahun`):**
   ```json
@@ -43,14 +43,14 @@ Pengujian dilakukan langsung melalui **Postman** ke endpoint `POST /api/produk` 
   ```
   - **Respons (`400 Bad Request`):** Ditolak oleh aturan `.min(1000).max(2100)` dengan pesan `"Validasi gagal: Tahun terbit maksimal tahun 2100."`.
 
-  ![Validasi server-side angka tahun sangat besar](image-8.png)
+  ![Validasi server-side angka tahun sangat besar](tugas12/w12-1b-validasi-tahun-besar.png)
 
 ### Perbaikan & Pengujian Ulang (Sesudah Perbaikan)
 - **Celah yang ditemukan:** Parameter `:id` pada `productIdParamSchema`, `loanIdParamSchema`, dan `memberIdParamSchema` belum membatasi nilai maksimum 32-bit `INTEGER` PostgreSQL (`2147483647`), sehingga URL seperti `GET /api/produk/999999999999` dapat lolos ke query database dan memicu error `500`.
 - **Perbaikan (`middlewares/validate.js`):** Menambahkan batas `.max(2147483647)` untuk ID numerik serta menolak string angka murni yang melebihi batas integer.
 - **Hasil Uji Ulang (`GET http://localhost:3000/api/produk/999999999999`):** Ditolak dengan status `400 Bad Request` (`"Parameter ID/Kode produk tidak valid atau melebihi batas."`).
 
-![Validasi parameter ID melebihi batas integer ditolak 400](image-14.png)
+![Validasi parameter ID melebihi batas integer ditolak 400](tugas12/w12-1c-validasi-id-overflow.png)
 
 ### Analisis Singkat
 - **Status:** **Aman**.
@@ -75,14 +75,14 @@ Pengujian dilakukan ke endpoint `POST /api/members` melalui Postman agar tidak t
   - Spasi di awal dan akhir pada `nama` dan `email` sudah terhapus oleh `.trim()`, serta `email` menjadi huruf kecil (`"tes@lim.ac.id"`).
   - **Kerentanan yang ditemukan:** Tag HTML `<b>tes</b>` tidak dibersihkan di server dan tetap tersimpan mentah ke database sebagai `"nama": "<b>tes</b>"`.
 
-![Sanitasi input sebelum perbaikan tag HTML masih tersimpan](image-4.png)
+![Sanitasi input sebelum perbaikan tag HTML masih tersimpan](tugas12/w12-2a-sanitasi-sebelum.png)
 
 ### Perbaikan & Pengujian Ulang (Sesudah Perbaikan)
 - **Perbaikan (`utils/helpers.js`, `middlewares/validate.js`, `middlewares/validateChatInput.js`):** Menambahkan fungsi `sanitizeText()` dan `sanitizeObject()` yang membersihkan *null byte*, blok `<script>`/`<style>`, tag HTML (`<...>`), dan spasi tepi sebelum validasi Joi dijalankan (field `password` dikecualikan agar karakter khusus password tetap utuh).
 - **Hasil Uji Ulang (`POST /api/members` dengan `"nama": " <b>tes</b> "` dan `"email": "tes2@lim.ac.id"`):**
   - Respons `201 Created` mengembalikan `"nama": "tes"`. Tag `<b>` dan `</b>` serta spasi berlebih dibersihkan di server tanpa merusak makna input yang valid.
 
-![Sanitasi input sesudah perbaikan tag HTML dibersihkan](image-11.png)
+![Sanitasi input sesudah perbaikan tag HTML dibersihkan](tugas12/w12-2b-sanitasi-sesudah.png)
 
 ### Analisis Singkat
 - **Status:** **Aman** (setelah perbaikan).
@@ -98,13 +98,13 @@ Pengujian dilakukan secara lokal pada halaman `/katalog` (`views/katalog.ejs`) d
   - `<%= query %>` menampilkan teks literal `<b>apa gitu</b>`.
   - `<%- query %>` merender tag HTML sehingga teks menjadi tebal (**apa gitu**).
 
-  ![Perbandingan HTML escaping payload tag bold](image-9.png)
+  ![Perbandingan HTML escaping payload tag bold](tugas12/w12-3a-escaping-bold.png)
 
 - **Payload 2:** `<img src=x onerror=alert(1)>`
   - `<%= query %>` menampilkan teks literal `<img src=x onerror=alert(1)>` dengan aman.
   - `<%- query %>` merender elemen `<img>` yang gagal dimuat dan langsung mengeksekusi `alert(1)`.
 
-  ![Perbandingan HTML escaping payload img onerror](image-10.png)
+  ![Perbandingan HTML escaping payload img onerror](tugas12/w12-3b-escaping-img-onerror.png)
 
 > Setelah dokumentasi perbandingan diambil, blok demo `<%- query %>` langsung dihapus kembali sehingga seluruh template EJS aplikasi tetap menggunakan `<%= %>`.
 
@@ -121,7 +121,7 @@ Pengujian dilakukan pada fitur pencarian katalog (`/katalog`) yang menjalankan q
 - **Payload:** `' OR '1'='1` (diketik pada kolom pencarian lalu tekan `Enter` agar mengirim request `GET /katalog?search=%27+OR+%271%27%3D%271` ke backend).
 - **Hasil Pengujian:** Aplikasi menampilkan `0 buku` (*"Tidak ada buku yang cocok dengan pencarian"*), bukan menampilkan seluruh koleksi buku.
 
-![Pengujian SQL Injection pada pencarian katalog](image-5.png)
+![Pengujian SQL Injection pada pencarian katalog](tugas12/w12-4-sql-injection-katalog.png)
 
 ### Analisis Singkat
 - **Status:** **Aman**.
@@ -136,13 +136,13 @@ Pengujian dilakukan pada fitur pencarian katalog (`/katalog`) yang menjalankan q
    - **Payload:** `<script>alert('XSS dari ' + document.cookie)</script>`
    - **Hasil:** Payload tampil sebagai teks biasa di bubble percakapan dan tidak mengeksekusi JavaScript karena fungsi `appendUserBubble()` dan `appendAiBubble()` sudah menerapkan `escapeHtml()`.
 
-   ![Pengujian XSS pada widget AI Chat aman](image-6.png)
+   ![Pengujian XSS pada widget AI Chat aman](tugas12/w12-5a-xss-chat-aman.png)
 
 2. **Manajemen Koleksi Admin & Live Search Katalog (`views/admin.ejs` & `public/index.js`) — Ditemukan Rentan:**
    - **Payload:** Menambahkan buku (`BOK-012`) dengan judul `<img src=x onerror=alert('XSS')>` melalui form admin.
    - **Hasil Awal:** Karena `renderAdminTable()` (`views/admin.ejs`) dan `renderKatalogCards()` (`public/index.js`) sebelumnya menyisipkan data ke `innerHTML` tanpa `escapeHtml()`, browser langsung mengeksekusi JavaScript dan memunculkan popup `alert('XSS')` saat tabel admin dirender ulang maupun saat melakukan pencarian.
 
-   ![Stored dan DOM XSS tereksekusi pada panel admin sebelum perbaikan](image-7.png)
+   ![Stored dan DOM XSS tereksekusi pada panel admin sebelum perbaikan](tugas12/w12-5b-xss-admin-sebelum.png)
 
 ### Perbaikan & Pengujian Ulang (Sesudah Perbaikan)
 - **Perbaikan yang dilakukan:**
@@ -152,12 +152,12 @@ Pengujian dilakukan pada fitur pencarian katalog (`/katalog`) yang menjalankan q
 - **Hasil Uji Ulang 1 (Data lama di database tidak lagi mengeksekusi skrip di UI):**
   - Saat mencari buku `BOK-012` pada `/katalog?search=img`, judul `<img src=x...` dirender sebagai teks biasa dan popup `alert('XSS')` **tidak muncul**.
 
-  ![Tampilan katalog sesudah perbaikan tidak memicu popup XSS](image-12.png)
+  ![Tampilan katalog sesudah perbaikan tidak memicu popup XSS](tugas12/w12-5c-xss-katalog-sesudah.png)
 
 - **Hasil Uji Ulang 2 (Input payload XSS baru ditolak oleh server):**
   - Mengirim `POST /api/produk` dengan `"nama": "<img src=x onerror=alert('XSS')>"` langsung ditolak backend dengan `400 Bad Request` (`"Validasi gagal: Nama/Judul buku tidak boleh kosong."`).
 
-  ![Payload XSS baru ditolak backend dengan 400 Bad Request](image-13.png)
+  ![Payload XSS baru ditolak backend dengan 400 Bad Request](tugas12/w12-5d-xss-ditolak-api.png)
 
 ### Analisis Singkat
 - **Status:** **Aman** (setelah perbaikan).

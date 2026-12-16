@@ -58,9 +58,10 @@ LIM/
 │       └── produk.test.js                   # Integration test /api/status, CRUD /api/produk, & /api/kategori
 ├── tugas/
 │   ├── week11-tugas.md                      # Laporan resmi Week 11 beserta 3 screenshot bukti pengujian
-│   ├── image.png                            # Screenshot Unit Testing
-│   ├── image-1.png                          # Screenshot Integration Testing
-│   └── image-2.png                          # Screenshot Code Coverage
+│   └── tugas11/
+│       ├── w11-unit-testing.png             # Screenshot Unit Testing
+│       ├── w11-integration-testing.png      # Screenshot Integration Testing
+│       └── w11-code-coverage.png            # Screenshot Code Coverage
 └── vitest.config.js                         # Konfigurasi Vitest & V8 coverage
 ```
 
@@ -85,7 +86,7 @@ Menguji alur HTTP end-to-end menggunakan **Supertest** (`route -> middleware aut
 - `app.test.js` (4 test): Integrasi `app.js` & `webRoutes` (`/api/status`, `/api/tidak-ada` 404 JSON, render HTML `/katalog`, `/jadwal/7`, `/log-peminjaman`, `/admin`, serta redirect route web tak dikenal).
 
 ### 3. Code Coverage & Dokumentasi (`tugas/week11-tugas.md`)
-Hasil pengukuran coverage menggunakan `npm run coverage` yang terdokumentasi pada [tugas/week11-tugas.md](../tugas/week11-tugas.md) (beserta screenshot `image.png`, `image-1.png`, dan `image-2.png`):
+Hasil pengukuran coverage menggunakan `npm run coverage` yang terdokumentasi pada [tugas/week11-tugas.md](../tugas/week11-tugas.md) (beserta screenshot di `tugas/tugas11/`: `w11-unit-testing.png`, `w11-integration-testing.png`, dan `w11-code-coverage.png`):
 
 | Statements | Branches | Functions | Lines |
 | :---: | :---: | :---: | :---: |

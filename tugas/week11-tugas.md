@@ -10,7 +10,7 @@ Vitest menguji logika aplikasi secara terpisah menggunakan fixture (`tests/fixtu
 
 Perintah yang digunakan adalah `npm run test:unit`.
 
-![Hasil unit testing](image.png)
+![Hasil unit testing](tugas11/w11-unit-testing.png)
 
 ## Integration testing
 Supertest mengirim request HTTP ke router Express proyek (`route -> middleware logger & Joi -> controller -> model/service mock -> response`):
@@ -21,7 +21,7 @@ Supertest mengirim request HTTP ke router Express proyek (`route -> middleware l
 
 Perintah yang digunakan adalah `npm run test:integration`.
 
-![Hasil integration testing](image-1.png)
+![Hasil integration testing](tugas11/w11-integration-testing.png)
 
 ## Code coverage
 Perintah `npm run coverage` menghitung cakupan JavaScript backend menggunakan provider `v8`. Nilai berikut diambil dari bagian **Coverage summary** pada terminal (`10 test files, 63 tests passed`):
@@ -30,4 +30,4 @@ Perintah `npm run coverage` menghitung cakupan JavaScript backend menggunakan pr
 | --- | --- | --- | --- |
 | 81.29% | 65.76% | 92% | 81.2% |
 
-![Ringkasan code coverage](image-2.png)
+![Ringkasan code coverage](tugas11/w11-code-coverage.png)
