@@ -92,6 +92,40 @@ describe('POST /api/chat', () => {
     expect(res.body.message).toContain('Layanan asisten AI sedang dinonaktifkan sementara');
   });
 
+  it('429 | mengembalikan pesan kuota habis saat API mencapai batas penggunaan', async () => {
+    const quotaErr = new Error('429 Resource has been exhausted (check quota)');
+    quotaErr.status = 429;
+    generateContent.mockRejectedValue(quotaErr);
+
+    const res = await request(app)
+      .post('/api/chat')
+      .set('Authorization', `Bearer ${memberToken}`)
+      .send({ message: pertanyaan });
+
+    expect(res.status).toBe(429);
+    expect(res.body).toEqual({
+      success: false,
+      message: 'Kuota atau batas penggunaan layanan AI saat ini telah habis. Silakan coba lagi beberapa saat nanti.'
+    });
+  });
+
+  it('503 | mengembalikan pesan layanan sibuk saat model mengalami high demand', async () => {
+    const overloadErr = new Error('[503 Service Unavailable] This model is currently experiencing high demand.');
+    overloadErr.status = 503;
+    generateContent.mockRejectedValue(overloadErr);
+
+    const res = await request(app)
+      .post('/api/chat')
+      .set('Authorization', `Bearer ${memberToken}`)
+      .send({ message: pertanyaan });
+
+    expect(res.status).toBe(503);
+    expect(res.body).toEqual({
+      success: false,
+      message: 'Layanan AI sedang sibuk karena lonjakan trafik. Silakan coba kirim ulang beberapa saat lagi.'
+    });
+  });
+
   it('500 | menangani jawaban kosong dari AI', async () => {
     generateContent.mockResolvedValue({ response: { text: () => '  ' } });
     const res = await request(app)
@@ -100,6 +134,9 @@ describe('POST /api/chat', () => {
       .send({ message: pertanyaan });
 
     expect(res.status).toBe(500);
-    expect(res.body).toEqual({ success: false, message: 'Respons dari layanan AI kosong.' });
+    expect(res.body).toEqual({
+      success: false,
+      message: 'Respons dari layanan AI kosong. Silakan coba kirim ulang pertanyaan Anda.'
+    });
   });
 });

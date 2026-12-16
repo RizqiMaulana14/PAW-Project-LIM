@@ -72,4 +72,16 @@ describe('Service Gemini (generateChatResponse)', () => {
 
     await expect(generateChatResponse(pertanyaan)).rejects.toThrow('Respons dari layanan AI kosong.');
   });
+
+  it('melempar error 429 saat simulasi kuota habis diaktifkan', async () => {
+    process.env.SIMULATE_AI_QUOTA_EXCEEDED = 'true';
+    try {
+      await expect(generateChatResponse(pertanyaan)).rejects.toMatchObject({
+        status: 429,
+        code: 'QUOTA_EXCEEDED'
+      });
+    } finally {
+      delete process.env.SIMULATE_AI_QUOTA_EXCEEDED;
+    }
+  });
 });
