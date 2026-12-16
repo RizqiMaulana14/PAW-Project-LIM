@@ -30,8 +30,9 @@ Setiap milestone pengembangan didokumentasikan secara terpisah pada direktori `d
 | **Project Berkelanjutan (Generative AI)** | Integrasi Generative AI menggunakan Google Gemini & Guardrails | [docs/README-Week9-10-Gemini.md](docs/README-Week9-10-Gemini.md) |
 | **Week 11 (Testing & Coverage)** | Implementasi Unit Testing, Integration Testing, dan Code Coverage | [docs/README-Week11-Testing.md](docs/README-Week11-Testing.md) |
 | **Week 12 (Web Security)** | Validasi Input Server-Side, Sanitasi, HTML Escaping, SQLi, XSS, & CSP | [docs/README-Week12-Security.md](docs/README-Week12-Security.md) |
+| **Week 13 (Evaluasi Generative AI)** | Evaluasi Relevansi, Guardrail, Error Handling API AI, Latency, & Konsistensi Prompt | [docs/README-Week13-AI-Evaluation.md](docs/README-Week13-AI-Evaluation.md) |
 
-> Dokumentasi tugas tambahan juga tersedia di [tugas/Tugas8.md](tugas/Tugas8.md), laporan pengujian Week 11 di [tugas/week11-tugas.md](tugas/week11-tugas.md), laporan pengujian keamanan Week 12 di [tugas/week12-tugas.md](tugas/week12-tugas.md), serta kumpulan **Structural & Behavioral Diagram UML** di [assets/uml/diagram-uml.md](assets/uml/diagram-uml.md).
+> Dokumentasi tugas tambahan juga tersedia di [tugas/Tugas8.md](tugas/Tugas8.md), laporan pengujian Week 11 di [tugas/week11-tugas.md](tugas/week11-tugas.md), laporan pengujian keamanan Week 12 di [tugas/week12-tugas.md](tugas/week12-tugas.md), laporan evaluasi integrasi AI Week 13 di [tugas/week13-tugas.md](tugas/week13-tugas.md), serta kumpulan **Structural & Behavioral Diagram UML** di [assets/uml/diagram-uml.md](assets/uml/diagram-uml.md).
 
 ---
 
