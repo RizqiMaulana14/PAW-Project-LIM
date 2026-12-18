@@ -198,7 +198,7 @@ Pengujian dilakukan dengan mengirim prompt yang sama persis sebanyak **3 kali** 
 
 ### C. Penggunaan Token/API
 
-> *Bagian evaluasi penggunaan token/API tidak disertakan sesuai arahan praktikum Pertemuan 13.*
+> *Catatan: Data jumlah token (`promptTokenCount`, `candidatesTokenCount`, dan `totalTokenCount` dari `response.usageMetadata` pada `@google/generative-ai`) tidak tersedia pada sesi pengujian ini karena server hanya mencatat `latencyMs` (`[CHAT OK] latency=...ms`) dan belum menyertakan pencatatan `usageMetadata`. Sesuai ketentuan praktikum, jika data penggunaan token belum tercatat, bagian ini dinyatakan tidak tersedia.*
 
 ---
 
@@ -214,6 +214,21 @@ Pengujian dilakukan dengan mengirim prompt yang sama persis sebanyak **3 kali** 
 3. **Lonjakan Trafik Model Eksternal (`503 High Demand`):**
    - *Temuan:* Model `gemini-3.5-flash` sempat mengembalikan `503 Service Unavailable` akibat *high demand* dari server Google.
    - *Perbaikan:* Beralih ke model `gemini-3.5-flash-lite` yang lebih stabil dan cepat untuk pengujian, sembari tetap menyediakan pesan ramah jika *high demand* terjadi kembali.
+
+### Rubrik Penilaian Analisis Kualitas (Mengacu Template Laporan)
+
+Setiap temuan dinilai menggunakan rubrik tiga butir (`0`, `2`, atau `4`) untuk **Ketepatan Temuan**, **Penyebab**, dan **Usulan Perbaikan** (Total maksimal `12`):
+
+| Hasil / Temuan | Ketepatan Temuan (0/2/4) | Penyebab (0/2/4) | Usulan Perbaikan (0/2/4) | Total (Maks 12) |
+| :--- | :-: | :-: | :-: | :-: |
+| **1. Aturan format terpotong & belum ada pedoman pertanyaan ambigu** | `4` | `4` | `4` | **`12`** |
+| **2. Error handling API belum lengkap & risiko eksposur `err.message`** | `4` | `4` | `4` | **`12`** |
+| **3. Lonjakan trafik model eksternal (`503 High Demand`)** | `4` | `4` | `4` | **`12`** |
+
+- **Alasan Penilaian:**
+  - *Temuan 1 (`12/12`):* Temuan langsung teridentifikasi pada `SYSTEM_INSTRUCTION` di `services/gemini.service.js`, penyebabnya jelas (aturan `PERTANYAAN AMBIGU` belum ditulis eksplisit dan `temperature` belum dikunci rendah), dan perbaikannya sudah diimplementasikan (`temperature: 0.2` serta pedoman klarifikasi).
+  - *Temuan 2 (`12/12`):* Temuan tepat pada `controllers/chat.controller.js` dan `config/gemini.js`, penyebabnya karena error kuota (`429`) dan error umum belum diklasifikasikan, dan perbaikannya sudah diterapkan lewat `classifyAiError()`.
+  - *Temuan 3 (`12/12`):* Temuan terbukti dari log error `503 Service Unavailable` pada `gemini-3.5-flash`, penyebabnya lonjakan trafik server Google Gemini, dan solusinya telah diterapkan dengan beralih ke `gemini-3.5-flash-lite` serta menambahkan klasifikasi error `503` yang ramah pengguna.
 
 ### Usulan Perbaikan Lanjutan
 - Menambahkan mekanisme *automatic retry* dengan *backoff* singkat atau *fallback model* (misalnya otomatis berpindah ke model cadangan bila model utama mengembalikan `503`).
