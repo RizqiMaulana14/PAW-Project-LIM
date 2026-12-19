@@ -10,6 +10,9 @@ import apiRoutes from '../../routes/apiRoutes.js';
 import { buku, bukuDipinjam, loanActive, loanHistory } from '../fixtures/katalog.js';
 
 vi.mock('../../models/index.js', () => ({
+  sequelize: {
+    transaction: (fn) => fn({ LOCK: { UPDATE: 'UPDATE' } })
+  },
   Produk: {
     findOne: vi.fn(),
     update: vi.fn()
@@ -87,7 +90,10 @@ describe('POST /api/peminjaman', () => {
       });
 
     expect(res.status).toBe(201);
-    expect(mockBook.update).toHaveBeenCalledWith({ status: 'Dipinjam' });
+    expect(mockBook.update).toHaveBeenCalledWith(
+      { status: 'Dipinjam' },
+      expect.objectContaining({ transaction: expect.any(Object) })
+    );
     expect(res.body.data).toMatchObject({ kode: 'LOAN-003', bookId: 7 });
   });
 
@@ -134,13 +140,13 @@ describe('DELETE /api/peminjaman/:id', () => {
       .set('Authorization', `Bearer ${memberToken}`);
 
     expect(res.status).toBe(200);
-    expect(mockLoan.update).toHaveBeenCalledWith({
-      status: 'Dibatalkan',
-      catatan: 'Dibatalkan oleh pengguna'
-    });
+    expect(mockLoan.update).toHaveBeenCalledWith(
+      { status: 'Dibatalkan', catatan: 'Dibatalkan oleh pengguna' },
+      expect.objectContaining({ transaction: expect.any(Object) })
+    );
     expect(Produk.update).toHaveBeenCalledWith(
       { status: 'Tersedia' },
-      { where: { id: loanActive.produk_id } }
+      expect.objectContaining({ where: { id: loanActive.produk_id }, transaction: expect.any(Object) })
     );
   });
 

@@ -165,38 +165,58 @@ export const getKatalog = async (req, res) => {
   }
 };
 
-// Halaman 2: Jadwal & Form Peminjaman
+// Halaman 2: Jadwal & Form Peminjaman (personalisasi per buku spesifik)
 export const getJadwalPinjam = async (req, res) => {
   try {
     const { id } = req.params;
-    let book = null;
+    const action = req.query.action === 'pinjam' ? 'pinjam' : 'jadwal';
 
-    if (id) {
-      const isNum = !isNaN(Number(id));
-      const record = await Produk.findOne({
-        where: isNum
-          ? { [Op.or]: [{ id: Number(id) }, { kode: String(id) }] }
-          : { kode: String(id) },
-        include: [{ model: Kategori, as: 'kategoriRel' }]
-      });
-      if (record) book = formatProduct(record);
+    if (!id) {
+      return res.redirect('/katalog');
     }
 
-    if (!book) {
-      const first = await Produk.findOne({
-        include: [{ model: Kategori, as: 'kategoriRel' }],
-        order: [['id', 'ASC']]
-      });
-      if (first) book = formatProduct(first);
+    const isNum = !isNaN(Number(id));
+    const record = await Produk.findOne({
+      where: isNum
+        ? { [Op.or]: [{ id: Number(id) }, { kode: String(id) }] }
+        : { kode: String(id) },
+      include: [{ model: Kategori, as: 'kategoriRel' }]
+    });
+
+    if (!record) {
+      return res.redirect('/katalog');
     }
+
+    const book = formatProduct(record);
+
+    // Ambil peminjaman aktif khusus untuk buku ini
+    const activeLoanRows = await Peminjaman.findAll({
+      where: {
+        produk_id: book.id,
+        status: { [Op.in]: ['Sedang dipinjam', 'Jatuh tempo'] }
+      },
+      order: [['id', 'DESC']]
+    });
+
+    const activeLoans = activeLoanRows.map((r) => ({
+      id: r.id,
+      kode: r.kode,
+      peminjamNama: r.peminjam_nama,
+      tanggalPinjam: r.tanggal_pinjam,
+      tanggalKembali: r.tanggal_kembali,
+      sisaWaktu: r.sisa_waktu,
+      status: r.status
+    }));
 
     const loanStats = await fetchLoanStats(req.user);
 
     res.render('jadwal', {
-      pageTitle: book ? `Jadwal & Peminjaman - ${book.nama}` : 'Jadwal & Peminjaman',
-      currentRoute: 'jadwal',
+      pageTitle: action === 'pinjam' ? `Pinjam Buku - ${book.nama}` : `Jadwal Buku - ${book.nama}`,
+      currentRoute: 'katalog',
       appConfig,
       book,
+      activeLoans,
+      action,
       loanStats
     });
   } catch (err) {
@@ -359,6 +379,104 @@ export const getAdminMembers = async (req, res) => {
   }
 };
 
+// Halaman 6: Buku yang Dipinjam (Monitoring khusus Pustakawan)
+export const getAdminPeminjaman = async (req, res) => {
+  try {
+    const includeRelations = [
+      {
+        model: Produk,
+        as: 'produkRel',
+        include: [{ model: Kategori, as: 'kategoriRel', attributes: ['nama'] }]
+      },
+      {
+        model: User,
+        as: 'userRel',
+        attributes: ['id', 'kode_anggota', 'nama', 'email']
+      }
+    ];
+
+    const [activeRows, historyRows] = await Promise.all([
+      Peminjaman.findAll({
+        where: { status: { [Op.in]: ['Sedang dipinjam', 'Jatuh tempo'] } },
+        include: includeRelations,
+        order: [['id', 'DESC']]
+      }),
+      Peminjaman.findAll({
+        where: { status: { [Op.in]: ['Dikembalikan', 'Dibatalkan'] } },
+        include: includeRelations,
+        order: [['id', 'DESC']]
+      })
+    ]);
+
+    const mapLoan = (r) => {
+      const p = r.produkRel || {};
+      const u = r.userRel || {};
+      return {
+        id: r.id,
+        kode: r.kode,
+        bookKode: p.kode || (p.id ? `BOK-${String(p.id).padStart(3, '0')}` : '-'),
+        title: p.nama || '-',
+        author: p.penulis || '-',
+        category: p.kategoriRel?.nama || 'Umum',
+        peminjamNama: r.peminjam_nama || u.nama || '-',
+        peminjamKode: u.kode_anggota || '',
+        peminjamEmail: u.email || '',
+        startDate: r.tanggal_pinjam,
+        endDate: r.tanggal_kembali,
+        remainingDays: r.sisa_waktu,
+        status: r.status,
+        note: r.catatan || ''
+      };
+    };
+
+    const loanStats = await fetchLoanStats(req.user);
+
+    res.render('adminPeminjaman', {
+      pageTitle: 'Buku yang Dipinjam - Panel Pustakawan',
+      currentRoute: 'admin-peminjaman',
+      appConfig,
+      activeLoans: activeRows.map(mapLoan),
+      loanHistory: historyRows.map(mapLoan),
+      loanStats
+    });
+  } catch (err) {
+    console.error('Error saat merender halaman buku yang dipinjam:', err);
+    res.status(500).render('adminPeminjaman', {
+      pageTitle: 'Buku yang Dipinjam - Panel Pustakawan',
+      currentRoute: 'admin-peminjaman',
+      appConfig,
+      activeLoans: [],
+      loanHistory: [],
+      loanStats: { activeCount: 0, historyCount: 0 }
+    });
+  }
+};
+
+// Halaman 7: Status Sistem (Terpisah khusus Pustakawan)
+export const getAdminStatus = async (req, res) => {
+  try {
+    const stats = await fetchProductStats();
+    const loanStats = await fetchLoanStats(req.user);
+
+    res.render('adminStatus', {
+      pageTitle: 'Status Sistem - Panel Pustakawan',
+      currentRoute: 'admin-status',
+      appConfig,
+      stats,
+      loanStats
+    });
+  } catch (err) {
+    console.error('Error saat merender halaman status sistem:', err);
+    res.status(500).render('adminStatus', {
+      pageTitle: 'Status Sistem - Panel Pustakawan',
+      currentRoute: 'admin-status',
+      appConfig,
+      stats: { total: 0, available: 0, borrowed: 0, categoriesCount: 0 },
+      loanStats: { activeCount: 0, historyCount: 0 }
+    });
+  }
+};
+
 export const getHome = (req, res) => {
   if (req.user?.role === ROLES.PUSTAKAWAN) {
     return res.redirect('/admin');
@@ -373,5 +491,7 @@ export default {
   getLogPeminjaman,
   getAdminPanel,
   getAdminMembers,
+  getAdminPeminjaman,
+  getAdminStatus,
   getHome
 };

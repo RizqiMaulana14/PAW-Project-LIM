@@ -10,7 +10,7 @@
     <%- include('partials/sidebar') %>
 
     <!-- Konten Utama: 2 · Jadwal & Form Peminjaman -->
-    <main class="flex-1 min-w-0 p-6 sm:p-10 lg:p-12 max-w-7xl mx-auto space-y-8">
+    <main id="main-content" class="flex-1 min-w-0 p-6 sm:p-10 lg:p-12 max-w-7xl mx-auto space-y-8">
       
       <!-- Breadcrumb & Header -->
       <div class="space-y-3">
@@ -56,7 +56,7 @@
             </div>
 
             <div class="text-[10px] text-slate-500 font-mono">
-              <%= book.id %> • <%= book.lokasiRak || 'Rak Umum' %>
+              <%= book.kode %> • <%= book.lokasiRak || 'Rak Umum' %>
             </div>
           </div>
 
@@ -92,11 +92,15 @@
             </div>
           </div>
 
-          <!-- Month Selector -->
+          <!-- Month Selector (Dinamis) -->
           <div class="flex items-center justify-between px-2 text-xs font-bold text-slate-700">
-            <button class="p-1 hover:text-slate-900"><i class="fa-solid fa-chevron-left"></i></button>
-            <span class="text-sm font-heading">Juni 2025</span>
-            <button class="p-1 hover:text-slate-900"><i class="fa-solid fa-chevron-right"></i></button>
+            <button type="button" id="calPrevBtn" class="p-1.5 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition-colors" aria-label="Bulan sebelumnya">
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <span class="text-sm font-heading" id="calMonthLabel" aria-live="polite">Bulan Tahun</span>
+            <button type="button" id="calNextBtn" class="p-1.5 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition-colors" aria-label="Bulan berikutnya">
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
           </div>
 
           <!-- Grid Kalender -->
@@ -112,55 +116,12 @@
               <span>Sab</span>
             </div>
 
-            <!-- Hari-hari Juni 2025 (1 - 30) -->
-            <div class="grid grid-cols-7 gap-1 text-center text-xs" id="calendarDaysGrid">
-              <!-- Minggu 1 -->
-              <span class="p-2 text-slate-700 rounded-lg hover:bg-slate-50 cursor-pointer">1</span>
-              <span class="p-2 text-slate-700 rounded-lg hover:bg-slate-50 cursor-pointer">2</span>
-              <span class="p-2 text-slate-700 rounded-lg hover:bg-slate-50 cursor-pointer">3</span>
-              <span class="p-2 text-slate-700 rounded-lg hover:bg-slate-50 cursor-pointer">4</span>
-              <span class="p-2 text-slate-700 rounded-lg hover:bg-slate-50 cursor-pointer">5</span>
-              <span class="p-2 text-slate-700 rounded-lg hover:bg-slate-50 cursor-pointer">6</span>
-              <span class="p-2 text-slate-700 rounded-lg hover:bg-slate-50 cursor-pointer">7</span>
-
-              <!-- Minggu 2 -->
-              <span class="p-2 text-slate-700 rounded-lg hover:bg-slate-50 cursor-pointer">8</span>
-              <span class="p-2 text-slate-700 rounded-lg hover:bg-slate-50 cursor-pointer">9</span>
-              <span class="p-2 text-slate-700 rounded-lg hover:bg-slate-50 cursor-pointer">10</span>
-              <span class="p-2 text-slate-400 line-through rounded-lg bg-slate-100/70" title="Sudah dipinjam">11</span>
-              
-              <!-- Rentang Dipilih (12 - 19 Juni 2025) Sesuai Wireframe -->
-              <span class="p-2 bg-slate-900 text-white font-bold rounded-l-lg" title="Mulai pinjam">12</span>
-              <span class="p-2 bg-slate-800 text-white font-medium">13</span>
-              <span class="p-2 bg-slate-800 text-white font-medium">14</span>
-
-              <!-- Minggu 3 -->
-              <span class="p-2 bg-slate-800 text-white font-medium">15</span>
-              <span class="p-2 bg-slate-800 text-white font-medium">16</span>
-              <span class="p-2 bg-slate-800 text-white font-medium">17</span>
-              <span class="p-2 bg-slate-800 text-white font-medium">18</span>
-              <span class="p-2 bg-slate-900 text-white font-bold rounded-r-lg" title="Selesai pinjam">19</span>
-              <span class="p-2 text-slate-700 rounded-lg hover:bg-slate-50 cursor-pointer">20</span>
-              <span class="p-2 text-slate-700 rounded-lg hover:bg-slate-50 cursor-pointer">21</span>
-
-              <!-- Minggu 4 -->
-              <span class="p-2 text-slate-700 rounded-lg hover:bg-slate-50 cursor-pointer">22</span>
-              <span class="p-2 text-slate-700 rounded-lg hover:bg-slate-50 cursor-pointer">23</span>
-              <span class="p-2 text-slate-700 rounded-lg hover:bg-slate-50 cursor-pointer">24</span>
-              <span class="p-2 text-slate-700 rounded-lg hover:bg-slate-50 cursor-pointer">25</span>
-              <span class="p-2 text-slate-700 rounded-lg hover:bg-slate-50 cursor-pointer">26</span>
-              <span class="p-2 text-slate-700 rounded-lg hover:bg-slate-50 cursor-pointer">27</span>
-              <span class="p-2 text-slate-700 rounded-lg hover:bg-slate-50 cursor-pointer">28</span>
-
-              <!-- Minggu 5 -->
-              <span class="p-2 text-slate-700 rounded-lg hover:bg-slate-50 cursor-pointer">29</span>
-              <span class="p-2 text-slate-700 rounded-lg hover:bg-slate-50 cursor-pointer">30</span>
-              <span class="p-2 text-slate-300">1</span>
-              <span class="p-2 text-slate-300">2</span>
-              <span class="p-2 text-slate-300">3</span>
-              <span class="p-2 text-slate-300">4</span>
-              <span class="p-2 text-slate-300">5</span>
-            </div>
+            <!-- Grid Tanggal Dinamis (dirender oleh public/index.js) -->
+            <div
+              class="grid grid-cols-7 gap-1 text-center text-xs"
+              id="calendarDaysGrid"
+              data-book-status="<%= book.status %>"
+            ></div>
           </div>
 
           <!-- Legenda Tanggal (Sesuai Wireframe) -->
@@ -182,6 +143,39 @@
               <span>Hari ini</span>
             </div>
           </div>
+
+          <!-- Informasi Peminjam Aktif (Di Bawah Kalender) -->
+          <div class="pt-4 border-t border-slate-100 space-y-2.5">
+            <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Info Peminjam Saat Ini
+            </h4>
+            <% if (typeof activeLoans !== 'undefined' && activeLoans.length > 0) { %>
+              <% activeLoans.forEach((loan) => { %>
+                <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80 text-xs space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <strong class="text-slate-900 truncate"><%= loan.peminjamNama %></strong>
+                    <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 whitespace-nowrap shrink-0">
+                      <%= loan.status %>
+                    </span>
+                  </div>
+                  <p class="text-[11px] text-slate-600">
+                    <i class="fa-regular fa-clock mr-1 text-amber-600"></i>
+                    <%= loan.tanggalPinjam %> — <%= loan.tanggalKembali %>
+                  </p>
+                  <% if (loan.sisaWaktu !== null && loan.sisaWaktu !== undefined && loan.sisaWaktu !== '') { %>
+                    <p class="text-[10px] text-amber-700 font-medium">
+                      Sisa / Durasi: <%= loan.sisaWaktu %>
+                    </p>
+                  <% } %>
+                </div>
+              <% }); %>
+            <% } else { %>
+              <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200/70 text-[11px] text-emerald-700">
+                <i class="fa-solid fa-circle-check mr-1"></i>
+                Tidak sedang dipinjam. Buku siap dipilih jadwalnya.
+              </div>
+            <% } %>
+          </div>
         </div>
 
         <!-- KOLOM 3: Form Peminjaman (lg:col-span-4) -->
@@ -197,9 +191,10 @@
 
             <!-- Field 1: Judul Buku (Read Only) -->
             <div class="space-y-1.5">
-              <label class="font-semibold text-slate-700">Judul buku</label>
+              <label for="borrowBookTitle" class="font-semibold text-slate-700">Judul buku</label>
               <input 
                 type="text" 
+                id="borrowBookTitle"
                 readonly 
                 value="<%= book.nama || book.title %>" 
                 class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-medium text-slate-700 cursor-not-allowed"
@@ -208,52 +203,63 @@
 
             <!-- Field 2: Tanggal Mulai -->
             <div class="space-y-1.5">
-              <label class="font-semibold text-slate-700">Tanggal mulai</label>
+              <label for="borrowStartDate" class="font-semibold text-slate-700">Tanggal mulai</label>
               <div class="relative">
                 <input 
                   type="text" 
                   id="borrowStartDate" 
-                  value="12 Juni 2025" 
-                  class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-slate-800 font-medium focus:outline-none focus:ring-1 focus:ring-slate-900"
+                  readonly
+                  placeholder="Klik tanggal di kalender"
+                  class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-slate-900 cursor-pointer"
                 >
-                <i class="fa-regular fa-calendar absolute right-3.5 top-3 text-slate-400 pointer-events-none"></i>
+                <i class="fa-regular fa-calendar absolute right-3.5 top-3 text-slate-500 pointer-events-none" aria-hidden="true"></i>
               </div>
             </div>
 
             <!-- Field 3: Tanggal Pengembalian -->
             <div class="space-y-1.5">
-              <label class="font-semibold text-slate-700">Tanggal pengembalian</label>
+              <label for="borrowEndDate" class="font-semibold text-slate-700">Tanggal pengembalian</label>
               <div class="relative">
                 <input 
                   type="text" 
                   id="borrowEndDate" 
-                  value="19 Juni 2025" 
-                  class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-slate-800 font-medium focus:outline-none focus:ring-1 focus:ring-slate-900"
+                  readonly
+                  placeholder="Otomatis +7 hari"
+                  class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-slate-900 cursor-pointer"
                 >
-                <i class="fa-regular fa-calendar absolute right-3.5 top-3 text-slate-400 pointer-events-none"></i>
+                <i class="fa-regular fa-calendar absolute right-3.5 top-3 text-slate-500 pointer-events-none" aria-hidden="true"></i>
               </div>
             </div>
 
             <!-- Info Maks Peminjaman -->
             <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-[11px] text-slate-500 leading-relaxed">
-              Maks. peminjaman 14 hari. Jadwal divalidasi otomatis.
+              Klik tanggal mulai pada kalender. Durasi default 7 hari (maks. 14 hari).
             </div>
 
-            <!-- Warning Alert Jadwal Bentrok (Sesuai Wireframe Mockup) -->
-            <div id="conflictAlert" class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-[11px] text-amber-800 leading-relaxed hidden">
-              <i class="fa-solid fa-triangle-exclamation mr-1 text-amber-600"></i>
-              <strong>Jadwal bentrok.</strong> Buku telah dipinjam pengguna lain pada 18–22 Juni 2025.
-            </div>
-
-            <!-- Tombol Konfirmasi Peminjaman -->
-            <button 
-              type="submit" 
-              id="btnConfirmBorrow"
-              class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold shadow-sm transition-all flex items-center justify-center space-x-2 text-xs"
-            >
-              <span>Konfirmasi peminjaman</span>
-              <i class="fa-solid fa-arrow-right text-[11px]"></i>
-            </button>
+            <% if (book.status === 'Dipinjam') { %>
+              <div id="conflictAlert" class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-[11px] text-amber-800 leading-relaxed">
+                <i class="fa-solid fa-triangle-exclamation mr-1 text-amber-600"></i>
+                <strong>Buku sedang dipinjam.</strong> Anda belum dapat meminjam buku ini sampai dikembalikan.
+              </div>
+              <button
+                type="submit"
+                id="btnConfirmBorrow"
+                disabled
+                class="w-full py-3 px-4 rounded-xl bg-slate-200 text-slate-400 font-semibold cursor-not-allowed flex items-center justify-center space-x-2 text-xs"
+              >
+                <span>Sedang dipinjam</span>
+              </button>
+            <% } else { %>
+              <div id="conflictAlert" class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-[11px] text-amber-800 leading-relaxed hidden"></div>
+              <button
+                type="submit"
+                id="btnConfirmBorrow"
+                class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold shadow-sm transition-all flex items-center justify-center space-x-2 text-xs"
+              >
+                <span>Konfirmasi peminjaman</span>
+                <i class="fa-solid fa-arrow-right text-[11px]"></i>
+              </button>
+            <% } %>
           </form>
 
         </div>
@@ -264,7 +270,7 @@
   </div>
 
   <!-- Toast Notifikasi Sukses -->
-  <div id="toastNotification" class="fixed top-5 right-5 z-50 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center space-x-3 text-xs hidden transition-all">
+  <div id="toastNotification" role="status" aria-live="polite" class="fixed top-5 right-5 z-50 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center space-x-3 text-xs hidden transition-opacity">
     <i class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
     <div>
       <h5 class="font-bold">Buku berhasil dipinjam!</h5>
@@ -272,7 +278,7 @@
     </div>
   </div>
 
-  <!-- Widget Asisten AI Google Gemini -->
+  <!-- Widget Asisten Pustaka -->
   <%- include('partials/chatWidget') %>
 
   <!-- Scripts -->

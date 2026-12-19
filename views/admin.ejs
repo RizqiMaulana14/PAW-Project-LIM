@@ -10,145 +10,64 @@
     <%- include('partials/sidebar') %>
 
     <!-- Konten Utama: Panel Pengelola / Admin -->
-    <main class="flex-1 min-w-0 p-6 sm:p-10 lg:p-12 max-w-7xl mx-auto space-y-8">
+    <main id="main-content" class="flex-1 min-w-0 p-6 sm:p-10 lg:p-12 max-w-7xl mx-auto space-y-8">
       
       <!-- Header Halaman Admin -->
       <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div class="space-y-1">
           <div class="flex items-center space-x-2">
-            <span class="text-[11px] font-bold tracking-widest text-slate-400 uppercase">
+            <span class="text-[11px] font-bold tracking-widest text-slate-500 uppercase">
               Administrasi Perpustakaan • Sistem Manajemen Pustaka
-            </span>
-            <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold border border-emerald-200">
-              <i class="fa-solid fa-database mr-1"></i>PostgreSQL ORM Active
             </span>
           </div>
           <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight font-heading">
             Panel Pengelola & Manajemen Koleksi
           </h1>
-          <p class="text-sm text-slate-500">
-            Kelola katalog dan peminjaman buku perpustakaan secara real-time serta pantau status sistem.
+          <p class="text-sm text-slate-600">
+            Kelola data koleksi buku perpustakaan secara real-time.
           </p>
         </div>
 
         <!-- Tombol Aksi Header -->
         <div class="flex items-center space-x-2.5 shrink-0">
           <button 
-            onclick="fetchLiveSystemStatus()" 
-            title="Perbarui Status Server"
-            class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-sm transition-all flex items-center space-x-1.5"
-          >
-            <i class="fa-solid fa-rotate text-xs text-slate-400" id="statusRefreshIcon"></i>
-            <span>Cek Status Server</span>
-          </button>
-
-          <button 
+            type="button"
             onclick="openAddModalAdmin()" 
-            class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-md shadow-slate-900/10 transition-all flex items-center space-x-2"
+            class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-md shadow-slate-900/10 transition-colors flex items-center space-x-2"
           >
-            <i class="fa-solid fa-plus text-xs text-amber-300"></i>
+            <i class="fa-solid fa-plus text-xs text-amber-300" aria-hidden="true"></i>
             <span>Tambah Produk Baru</span>
           </button>
         </div>
       </header>
 
-      <!-- 1. MONITOR KESEHATAN SISTEM & DATABASE -->
-      <section class="space-y-3">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center space-x-2">
-            <span class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Status Sistem</span>
-            <span class="text-xs font-medium px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200">
-              <i class="fa-solid fa-circle text-[8px] mr-1 text-emerald-500"></i>Online
-            </span>
-          </div>
-        </div>
-
-        <!-- 4 Grid Kartu Status -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <!-- Card 1: Database Status -->
-          <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm space-y-2">
-            <div class="flex items-center justify-between text-xs text-slate-400">
-              <span class="font-medium">Koneksi Database</span>
-              <i class="fa-solid fa-server text-emerald-600"></i>
-            </div>
-            <div class="flex items-center space-x-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" id="adminDbDot"></span>
-              <span class="text-base font-extrabold text-slate-900 font-heading" id="adminDbStatusText">Connected</span>
-            </div>
-            <p class="text-[11px] text-slate-500 font-mono truncate" id="adminDbNameText">
-              PostgreSQL: <%= appConfig.db.name %>
-            </p>
-          </div>
-
-          <!-- Card 2: Uptime Server -->
-          <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm space-y-2">
-            <div class="flex items-center justify-between text-xs text-slate-400">
-              <span class="font-medium">Server Uptime</span>
-              <i class="fa-regular fa-clock text-blue-600"></i>
-            </div>
-            <div class="text-base font-extrabold text-slate-900 font-heading" id="adminServerUptime">
-              Memuat...
-            </div>
-            <p class="text-[11px] text-slate-500 font-mono truncate" id="adminServerPort">
-              Port: <%= appConfig.port %> (Express.js)
-            </p>
-          </div>
-
-          <!-- Card 3: Timestamp Server -->
-          <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm space-y-2">
-            <div class="flex items-center justify-between text-xs text-slate-400">
-              <span class="font-medium">Timestamp Server</span>
-              <i class="fa-regular fa-calendar-check text-purple-600"></i>
-            </div>
-            <div class="text-xs font-bold text-slate-900 font-mono truncate pt-1" id="adminTimestampText">
-              Sinkronisasi...
-            </div>
-            <p class="text-[11px] text-slate-500 font-mono">
-              Waktu Lokal Indonesia
-            </p>
-          </div>
-
-          <!-- Card 4: Total Koleksi & Kategori -->
-          <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm space-y-2">
-            <div class="flex items-center justify-between text-xs text-slate-400">
-              <span class="font-medium">Total Produk Aktif</span>
-              <i class="fa-solid fa-boxes-stacked text-amber-600"></i>
-            </div>
-            <div class="text-base font-extrabold text-slate-900 font-heading">
-              <span id="adminTotalBooksCount"><%= stats.total %></span> judul buku
-            </div>
-            <p class="text-[11px] text-slate-500">
-              <span class="text-emerald-600 font-semibold" id="adminAvailCount"><%= stats.available %> Tersedia</span> • 
-              <span class="text-slate-400" id="adminBorrowCount"><%= stats.borrowed %> Dipinjam</span>
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <!-- 2. DATA UTAMA: TABEL PRODUK & MANAJEMEN BUKU -->
+      <!-- DATA UTAMA: TABEL PRODUK & MANAJEMEN BUKU -->
       <section class="space-y-4">
         
         <!-- Filter & Search Bar -->
         <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
           <div class="relative flex-grow max-w-md">
+            <label for="adminSearchInput" class="sr-only">Cari buku berdasarkan judul, penulis, kode, atau rak</label>
             <input 
-              type="text" 
+              type="search" 
               id="adminSearchInput" 
-              placeholder="Cari berdasarkan judul, penulis, kode, atau rak..." 
-              class="w-full pl-10 pr-24 py-2.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900 shadow-sm transition-all"
+              placeholder="Cari judul, penulis, kode, atau rak…" 
+              autocomplete="off"
+              class="w-full pl-10 pr-24 py-2.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-900 shadow-sm transition-colors"
             >
-            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
-            <span class="absolute right-2.5 top-2 px-2 py-0.5 rounded-lg bg-slate-100 text-slate-500 text-[10px] font-bold" id="adminTableCountPill">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-500 text-xs" aria-hidden="true"></i>
+            <span class="absolute right-2.5 top-2 px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600 text-[10px] font-bold tabular-nums" id="adminTableCountPill" aria-live="polite">
               <%= books.length %> produk
             </span>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
             <!-- Filter Kategori -->
+            <label for="adminFilterCategory" class="sr-only">Filter kategori</label>
             <select 
               id="adminFilterCategory" 
               onchange="filterAdminTable()"
-              class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-700 font-medium focus:outline-none focus:ring-1 focus:ring-slate-900 shadow-sm"
+              class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-slate-900 shadow-sm"
             >
               <% categories.forEach(cat => { %>
                 <option value="<%= cat %>"><%= cat %></option>
@@ -156,10 +75,11 @@
             </select>
 
             <!-- Filter Status -->
+            <label for="adminFilterStatus" class="sr-only">Filter status ketersediaan</label>
             <select 
               id="adminFilterStatus" 
               onchange="filterAdminTable()"
-              class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-700 font-medium focus:outline-none focus:ring-1 focus:ring-slate-900 shadow-sm"
+              class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-slate-900 shadow-sm"
             >
               <option value="Semua">Semua Status</option>
               <option value="Tersedia">Tersedia</option>
@@ -243,30 +163,36 @@
                         <div class="inline-flex items-center space-x-1.5">
                           <!-- Detail Produk -->
                           <button 
+                            type="button"
                             onclick="openDetailAdmin('<%= book.id %>')" 
                             title="Lihat Detail"
-                            class="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 border border-slate-200 transition-colors"
+                            aria-label="Lihat detail <%= book.nama %>"
+                            class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 border border-slate-200 transition-colors"
                           >
-                            <i class="fa-regular fa-eye text-xs"></i>
+                            <i class="fa-regular fa-eye text-xs" aria-hidden="true"></i>
                           </button>
 
                           <!-- Ubah Produk -->
                           <button 
+                            type="button"
                             onclick="openEditAdmin('<%= book.id %>')" 
                             title="Ubah Data"
-                            class="p-1.5 rounded-lg text-slate-500 hover:text-amber-600 hover:bg-amber-50 border border-slate-200 transition-colors"
+                            aria-label="Ubah data <%= book.nama %>"
+                            class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-500 hover:text-amber-600 hover:bg-amber-50 border border-slate-200 transition-colors"
                           >
-                            <i class="fa-regular fa-pen-to-square text-xs"></i>
+                            <i class="fa-regular fa-pen-to-square text-xs" aria-hidden="true"></i>
                           </button>
 
                           <!-- Hapus Produk -->
                           <button 
+                            type="button"
                             data-title="<%= book.nama %>"
                             onclick="openDeleteAdmin('<%= book.id %>', this.getAttribute('data-title'))" 
                             title="Hapus Produk"
-                            class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 transition-colors"
+                            aria-label="Hapus <%= book.nama %>"
+                            class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 transition-colors"
                           >
-                            <i class="fa-regular fa-trash-can text-xs"></i>
+                            <i class="fa-regular fa-trash-can text-xs" aria-hidden="true"></i>
                           </button>
                         </div>
                       </td>
@@ -275,7 +201,7 @@
                   <% }); %>
                 <% } else { %>
                   <tr>
-                    <td colspan="8" class="text-center py-12 text-slate-400 text-xs">
+                    <td colspan="7" class="text-center py-12 text-slate-500 text-xs">
                       Belum ada data produk di database PostgreSQL.
                     </td>
                   </tr>
@@ -630,41 +556,9 @@
 
     // Inisialisasi data
     document.addEventListener('DOMContentLoaded', () => {
-      fetchLiveSystemStatus();
       loadAdminProductsData();
       setupAdminSearch();
     });
-
-    // Sinkronisasi status sistem & database
-    async function fetchLiveSystemStatus() {
-      const refreshIcon = document.getElementById('statusRefreshIcon');
-      if (refreshIcon) refreshIcon.classList.add('fa-spin');
-
-      try {
-        const res = await fetch('/api/status');
-        const data = await res.json();
-
-        // Update UI Widget
-        if (data.database && data.database.status === 'connected') {
-          document.getElementById('adminDbDot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse';
-          document.getElementById('adminDbStatusText').textContent = 'Connected';
-          document.getElementById('adminDbNameText').textContent = `Database: ${data.database.name || 'db_lim_library'}`;
-        } else {
-          document.getElementById('adminDbDot').className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
-          document.getElementById('adminDbStatusText').textContent = 'Disconnected';
-        }
-
-        document.getElementById('adminServerUptime').textContent = data.uptime || '0m';
-        document.getElementById('adminTimestampText').textContent = data.timestamp || new Date().toLocaleString();
-
-      } catch (err) {
-        console.error('Error saat sinkronisasi status:', err);
-      } finally {
-        if (refreshIcon) {
-          setTimeout(() => refreshIcon.classList.remove('fa-spin'), 400);
-        }
-      }
-    }
 
     // Ambil seluruh data produk dari database
     async function loadAdminProductsData() {
@@ -919,7 +813,6 @@
           showAdminToast('Berhasil Ditambahkan', 'Buku baru berhasil tersimpan ke sistem.');
           closeAddAdmin();
           await loadAdminProductsData();
-          fetchLiveSystemStatus();
         } else {
           alert('Gagal: ' + (data.message || 'Terjadi kesalahan saat menambahkan buku.'));
         }
@@ -1043,7 +936,6 @@
           showAdminToast('Berhasil Dihapus', 'Produk berhasil dihapus dari sistem.');
           closeDeleteAdmin();
           await loadAdminProductsData();
-          fetchLiveSystemStatus();
         } else {
           alert('Gagal menghapus: ' + (data.message || 'Terjadi kesalahan'));
         }

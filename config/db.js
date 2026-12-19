@@ -4,7 +4,7 @@ import 'dotenv/config';
 
 const dbName = process.env.DB_NAME || 'db_lim_library';
 const dbUser = process.env.DB_USER || 'postgres';
-const dbPassword = process.env.DB_PASSWORD || 'ahmed';
+const dbPassword = process.env.DB_PASSWORD || '';
 const dbHost = process.env.DB_HOST || '127.0.0.1';
 const dbPort = Number(process.env.DB_PORT || 5432);
 

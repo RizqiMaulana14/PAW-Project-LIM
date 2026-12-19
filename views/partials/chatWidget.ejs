@@ -1,63 +1,72 @@
-<!-- ======================================================================== -->
-<!-- WIDGET ASISTEN AI PERPUSTAKAAN LIM (Google Gemini Powered)                -->
-<!-- ======================================================================== -->
+<!-- Widget Asisten Pustaka LIM -->
 
 <!-- Tombol Floating Buka Chatbot -->
 <div id="aiChatToggleWrapper" class="fixed bottom-6 right-6 z-40">
   <button 
+    type="button"
     id="btnOpenAiChat"
     onclick="toggleAiChat()" 
-    class="group flex items-center space-x-2.5 px-4 py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-full shadow-2xl shadow-slate-900/30 border border-slate-700/50 transition-all duration-300 transform hover:scale-105 active:scale-95"
+    aria-label="Buka Asisten Pustaka AI"
+    aria-expanded="false"
+    aria-controls="aiChatWindow"
+    class="group flex items-center space-x-2.5 px-4 py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-full shadow-2xl shadow-slate-900/30 border border-slate-700/50 transition-transform duration-300 transform hover:scale-105 active:scale-95"
     title="Tanya Asisten AI Perpustakaan"
   >
-    <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-400 flex items-center justify-center text-white shadow-sm">
+    <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-400 flex items-center justify-center text-white shadow-sm" aria-hidden="true">
       <i class="fa-solid fa-wand-magic-sparkles text-xs animate-pulse"></i>
     </div>
     <span class="text-xs font-bold tracking-wide">Tanya Pustaka AI</span>
-    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span class="w-2 h-2 rounded-full bg-emerald-400" aria-hidden="true"></span>
   </button>
 </div>
 
 <!-- Modal / Drawer Jendela Percakapan AI -->
 <div 
   id="aiChatWindow" 
-  class="fixed bottom-6 right-6 z-50 w-[92vw] sm:w-[400px] h-[560px] max-h-[85vh] bg-white rounded-3xl shadow-2xl border border-slate-200/90 flex flex-col overflow-hidden transition-all duration-300 transform scale-95 opacity-0 pointer-events-none origin-bottom-right"
+  role="dialog"
+  aria-label="Asisten Pustaka AI"
+  aria-hidden="true"
+  class="fixed bottom-6 right-6 z-50 w-[92vw] sm:w-[400px] h-[560px] max-h-[85vh] bg-white rounded-3xl shadow-2xl border border-slate-200/90 flex flex-col overflow-hidden transition-[transform,opacity] duration-300 transform scale-95 opacity-0 pointer-events-none origin-bottom-right"
 >
   <!-- Header Chatbot -->
   <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800 shrink-0">
-    <div class="flex items-center space-x-3">
-      <div class="w-9 h-9 rounded-2xl bg-gradient-to-tr from-blue-500 via-indigo-500 to-purple-500 flex items-center justify-center shadow-md">
+    <div class="flex items-center space-x-3 min-w-0">
+      <div class="w-9 h-9 rounded-2xl bg-gradient-to-tr from-blue-500 via-indigo-500 to-purple-500 flex items-center justify-center shadow-md shrink-0" aria-hidden="true">
         <i class="fa-solid fa-robot text-sm text-white"></i>
       </div>
-      <div>
+      <div class="min-w-0">
         <div class="flex items-center space-x-1.5">
-          <h4 class="text-sm font-bold font-heading">Asisten Pustaka AI</h4>
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <h4 class="text-sm font-bold font-heading truncate">Asisten Pustaka AI</h4>
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" aria-hidden="true"></span>
         </div>
-        <p class="text-[10px] text-slate-400 font-medium">Didukung Google Gemini • Real-time Context</p>
+        <p class="text-[10px] text-slate-300 font-medium truncate">Asisten virtual koleksi &amp; peminjaman</p>
       </div>
     </div>
 
-    <div class="flex items-center space-x-1">
+    <div class="flex items-center space-x-1 shrink-0">
       <button 
+        type="button"
         onclick="clearAiChatHistory()" 
-        class="w-8 h-8 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition-colors text-xs"
+        aria-label="Bersihkan percakapan"
+        class="w-8 h-8 rounded-xl hover:bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center transition-colors text-xs"
         title="Bersihkan Percakapan"
       >
-        <i class="fa-solid fa-rotate-right"></i>
+        <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
       </button>
       <button 
+        type="button"
         onclick="toggleAiChat()" 
-        class="w-8 h-8 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition-colors text-sm"
+        aria-label="Tutup jendela chat"
+        class="w-8 h-8 rounded-xl hover:bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center transition-colors text-sm"
         title="Tutup Chat"
       >
-        <i class="fa-solid fa-xmark"></i>
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
       </button>
     </div>
   </div>
 
   <!-- Area Pesan Percakapan (Scrollable) -->
-  <div id="aiChatMessages" class="flex-1 p-4 overflow-y-auto space-y-3.5 bg-slate-50/50 text-xs">
+  <div id="aiChatMessages" role="log" aria-live="polite" class="flex-1 p-4 overflow-y-auto overscroll-contain space-y-3.5 bg-slate-50/50 text-xs">
     
     <!-- Pesan Selamat Datang dari AI -->
     <div class="flex items-start space-x-2.5">
@@ -95,38 +104,41 @@
   </div>
 
   <!-- Indikator Loading / Mengetik -->
-  <div id="aiTypingIndicator" class="px-5 py-2 bg-slate-50/80 border-t border-slate-100 hidden flex items-center space-x-2 text-[11px] text-slate-400">
-    <div class="flex space-x-1">
+  <div id="aiTypingIndicator" role="status" aria-live="polite" class="px-5 py-2 bg-slate-50/80 border-t border-slate-100 hidden flex items-center space-x-2 text-[11px] text-slate-500">
+    <div class="flex space-x-1" aria-hidden="true">
       <span class="w-1.5 h-1.5 bg-blue-500 rounded-full animate-bounce"></span>
       <span class="w-1.5 h-1.5 bg-blue-500 rounded-full animate-bounce [animation-delay:0.2s]"></span>
       <span class="w-1.5 h-1.5 bg-blue-500 rounded-full animate-bounce [animation-delay:0.4s]"></span>
     </div>
-    <span>Asisten AI sedang berpikir...</span>
+    <span>Asisten AI sedang berpikir…</span>
   </div>
 
   <!-- Input Form -->
   <div class="p-3 bg-white border-t border-slate-200/80 shrink-0">
     <form id="aiChatForm" onsubmit="handleSendAiMessage(event)" class="flex items-center space-x-2">
+      <label for="aiChatInput" class="sr-only">Pertanyaan untuk Asisten Pustaka AI</label>
       <input 
         type="text" 
         id="aiChatInput" 
+        name="message"
         maxlength="500"
-        placeholder="Tanya seputar koleksi buku perpustakaan..."
-        class="flex-1 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white transition-all"
+        placeholder="Tanya seputar koleksi buku…"
+        class="flex-1 min-w-0 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs text-slate-800 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white transition-colors"
         autocomplete="off"
       >
       <button 
         type="submit" 
         id="btnSendAiChat"
-        class="w-10 h-10 rounded-2xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white flex items-center justify-center transition-all shadow-sm shrink-0"
+        aria-label="Kirim pesan"
+        class="w-10 h-10 rounded-2xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white flex items-center justify-center transition-colors shadow-sm shrink-0"
         title="Kirim Pesan"
       >
-        <i class="fa-solid fa-paper-plane text-xs"></i>
+        <i class="fa-solid fa-paper-plane text-xs" aria-hidden="true"></i>
       </button>
     </form>
-    <div class="flex items-center justify-between px-1 mt-1.5 text-[10px] text-slate-400">
-      <span>AI terbatas pada domain perpustakaan LIM</span>
-      <span id="aiCharCount">0/500</span>
+    <div class="flex items-center justify-between px-1 mt-1.5 text-[10px] text-slate-500">
+      <span>Khusus informasi koleksi &amp; layanan perpustakaan LIM</span>
+      <span id="aiCharCount" class="tabular-nums">0/500</span>
     </div>
   </div>
 </div>
@@ -144,16 +156,31 @@
     if (isAiChatOpen) {
       chatWindow.classList.remove('scale-95', 'opacity-0', 'pointer-events-none');
       chatWindow.classList.add('scale-100', 'opacity-100', 'pointer-events-auto');
-      if (toggleBtn) toggleBtn.classList.add('hidden');
+      chatWindow.setAttribute('aria-hidden', 'false');
+      if (toggleBtn) {
+        toggleBtn.setAttribute('aria-expanded', 'true');
+        toggleBtn.classList.add('hidden');
+      }
       setTimeout(() => {
         document.getElementById('aiChatInput')?.focus();
       }, 200);
     } else {
       chatWindow.classList.add('scale-95', 'opacity-0', 'pointer-events-none');
       chatWindow.classList.remove('scale-100', 'opacity-100', 'pointer-events-auto');
-      if (toggleBtn) toggleBtn.classList.remove('hidden');
+      chatWindow.setAttribute('aria-hidden', 'true');
+      if (toggleBtn) {
+        toggleBtn.setAttribute('aria-expanded', 'false');
+        toggleBtn.classList.remove('hidden');
+        toggleBtn.focus();
+      }
     }
   }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && isAiChatOpen) {
+      toggleAiChat();
+    }
+  });
 
   function handleQuickPrompt(text) {
     const input = document.getElementById('aiChatInput');

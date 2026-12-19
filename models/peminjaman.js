@@ -31,8 +31,7 @@ export const Peminjaman = sequelize.define('Peminjaman', {
   },
   peminjam_nama: {
     type: DataTypes.STRING(150),
-    allowNull: false,
-    defaultValue: 'Naya Aulia'
+    allowNull: false
   },
   tanggal_pinjam: {
     type: DataTypes.STRING(100),
@@ -43,14 +42,16 @@ export const Peminjaman = sequelize.define('Peminjaman', {
     allowNull: false
   },
   sisa_waktu: {
-    type: DataTypes.STRING(100),
-    allowNull: true,
-    defaultValue: '14 hari lagi'
+    type: DataTypes.INTEGER,
+    allowNull: true
   },
   status: {
     type: DataTypes.STRING(50),
     allowNull: false,
-    defaultValue: 'Sedang dipinjam'
+    defaultValue: 'Sedang dipinjam',
+    validate: {
+      isIn: [['Sedang dipinjam', 'Jatuh tempo', 'Dikembalikan', 'Dibatalkan']]
+    }
   },
   catatan: {
     type: DataTypes.TEXT,
@@ -59,7 +60,12 @@ export const Peminjaman = sequelize.define('Peminjaman', {
 }, {
   tableName: 'peminjaman',
   timestamps: true,
-  underscored: true
+  underscored: true,
+  indexes: [
+    { name: 'idx_peminjaman_produk_id', fields: ['produk_id'] },
+    { name: 'idx_peminjaman_user_id', fields: ['user_id'] },
+    { name: 'idx_peminjaman_status', fields: ['status'] }
+  ]
 });
 
 export default Peminjaman;

@@ -50,13 +50,13 @@ Peminjaman.belongsTo(User, {
   onUpdate: 'CASCADE'
 });
 
-// Sinkronisasi skema database ke PostgreSQL
+// Verifikasi koneksi dan kesiapan skema database (dikelola via migrasi sequelize-cli)
 export async function syncDatabase() {
   try {
-    await sequelize.sync({ alter: true });
-    return { success: true, message: 'Skema database PostgreSQL tersinkronisasi.' };
+    await sequelize.authenticate();
+    return { success: true, message: 'Koneksi database PostgreSQL siap.' };
   } catch (err) {
-    console.error('Peringatan saat sinkronisasi database:', err.message);
+    console.error('Peringatan saat memeriksa database:', err.message);
     return { success: false, error: err.message };
   }
 }

@@ -1,6 +1,7 @@
 // Controller manajemen member oleh pustakawan
+import crypto from 'crypto';
 import bcrypt from 'bcrypt';
-import { User } from '../models/index.js';
+import { sequelize, User } from '../models/index.js';
 import { authConfig } from '../config/auth.js';
 import { ROLES } from '../config/rbac.js';
 
@@ -42,16 +43,20 @@ export const createMember = async (req, res) => {
     }
 
     const hashedPassword = await bcrypt.hash(password, authConfig.bcryptSaltRounds);
-    const maxId = await User.max('id');
-    const nextId = (Number(maxId) || 0) + 1;
-    const kode_anggota = `MBR-${String(nextId).padStart(3, '0')}`;
 
-    const newMember = await User.create({
-      kode_anggota,
-      nama,
-      email,
-      password: hashedPassword,
-      role: ROLES.MEMBER
+    const newMember = await sequelize.transaction(async (t) => {
+      const tempKode = `TMP-${crypto.randomUUID().slice(0, 8)}`;
+      const created = await User.create({
+        kode_anggota: tempKode,
+        nama,
+        email,
+        password: hashedPassword,
+        role: ROLES.MEMBER
+      }, { transaction: t });
+
+      const finalKode = `MBR-${String(created.id).padStart(3, '0')}`;
+      await created.update({ kode_anggota: finalKode }, { transaction: t });
+      return created;
     });
 
     return res.status(201).json({

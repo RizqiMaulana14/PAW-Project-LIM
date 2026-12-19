@@ -32,7 +32,10 @@ export const Produk = sequelize.define('Produk', {
   status: {
     type: DataTypes.STRING(50),
     allowNull: false,
-    defaultValue: 'Tersedia'
+    defaultValue: 'Tersedia',
+    validate: {
+      isIn: [['Tersedia', 'Dipinjam']]
+    }
   },
   lokasi_rak: {
     type: DataTypes.STRING(100),
@@ -56,7 +59,11 @@ export const Produk = sequelize.define('Produk', {
 }, {
   tableName: 'produk',
   timestamps: true,
-  underscored: true
+  underscored: true,
+  indexes: [
+    { name: 'idx_produk_kategori_id', fields: ['kategori_id'] },
+    { name: 'idx_produk_status', fields: ['status'] }
+  ]
 });
 
 export default Produk;

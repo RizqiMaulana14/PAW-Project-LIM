@@ -1,10 +1,19 @@
 // Controller REST API CRUD murni Sequelize ORM
+import crypto from 'crypto';
 import { Op } from 'sequelize';
-import { Produk, Kategori, Peminjaman } from '../models/index.js';
+import { sequelize, Produk, Kategori, Peminjaman } from '../models/index.js';
 import { appConfig } from '../config/appConfig.js';
 import { testDbConnection } from '../config/db.js';
 import { formatTimestamp, formatUptime } from '../utils/helpers.js';
 import { ROLES } from '../config/rbac.js';
+
+// Menjalankan operasi multi-langkah di dalam transaksi atomik
+async function runTransaction(callback) {
+  if (typeof sequelize?.transaction === 'function') {
+    return sequelize.transaction(callback);
+  }
+  return callback(null);
+}
 
 // Normalisasi data produk dari ORM ke format JSON yang konsisten
 function formatProduct(item) {
@@ -183,54 +192,59 @@ export const createProduk = async (req, res) => {
     const penulis = (data.penulis || data.author || '').trim();
     let kategori_id = Number(data.kategori_id);
 
-    // Cari atau buat kategori baru jika dikirim berupa nama
-    if ((!kategori_id || isNaN(kategori_id)) && (data.kategori || data.category)) {
-      const catName = (data.kategori || data.category).trim();
-      const [catRecord] = await Kategori.findOrCreate({
-        where: { nama: catName },
-        defaults: { nama: catName, deskripsi: `Kategori ${catName}` }
-      });
-      kategori_id = catRecord.id;
-    }
-
-    if (!kategori_id || isNaN(kategori_id)) {
-      kategori_id = 1;
-    }
-
     const status = data.status || 'Tersedia';
     const lokasi_rak = data.lokasi_rak || data.lokasiRak || 'Rak Umum';
     const tahun = Number(data.tahun || 2024);
     const cover_bg = data.cover_bg || data.coverBg || 'bg-slate-100';
     const deskripsi = data.deskripsi || data.description || '';
+    const customKode = (data.kode || '').trim();
 
-    // Generate kode otomatis jika tidak disediakan
-    let kode = (data.kode || '').trim();
-    if (!kode) {
-      const maxId = await Produk.max('id');
-      const nextId = (Number(maxId) || 0) + 1;
-      kode = `BOK-${String(nextId).padStart(3, '0')}`;
-    }
+    const fullProduct = await runTransaction(async (t) => {
+      const txOpt = t ? { transaction: t } : {};
 
-    const created = await Produk.create({
-      kode,
-      nama,
-      penulis,
-      kategori_id,
-      status,
-      lokasi_rak,
-      tahun,
-      cover_bg,
-      deskripsi
-    });
+      // Cari atau buat kategori baru jika dikirim berupa nama
+      if ((!kategori_id || isNaN(kategori_id)) && (data.kategori || data.category)) {
+        const catName = (data.kategori || data.category).trim();
+        const [catRecord] = await Kategori.findOrCreate({
+          where: { nama: catName },
+          defaults: { nama: catName, deskripsi: `Kategori ${catName}` },
+          ...txOpt
+        });
+        kategori_id = catRecord.id;
+      }
 
-    const fullProduct = await Produk.findByPk(created.id, {
-      include: [
-        {
-          model: Kategori,
-          as: 'kategoriRel',
-          attributes: ['id', 'nama', 'deskripsi']
-        }
-      ]
+      if (!kategori_id || isNaN(kategori_id)) {
+        kategori_id = 1;
+      }
+
+      const tempKode = customKode || `TMP-${crypto.randomUUID().slice(0, 8)}`;
+      const created = await Produk.create({
+        kode: tempKode,
+        nama,
+        penulis,
+        kategori_id,
+        status,
+        lokasi_rak,
+        tahun,
+        cover_bg,
+        deskripsi
+      }, txOpt);
+
+      if (!customKode && typeof created.update === 'function') {
+        const finalKode = `BOK-${String(created.id).padStart(3, '0')}`;
+        await created.update({ kode: finalKode }, txOpt);
+      }
+
+      return Produk.findByPk(created.id, {
+        include: [
+          {
+            model: Kategori,
+            as: 'kategoriRel',
+            attributes: ['id', 'nama', 'deskripsi']
+          }
+        ],
+        ...txOpt
+      });
     });
 
     res.status(201).json({
@@ -478,56 +492,74 @@ export const getPeminjaman = async (req, res) => {
   }
 };
 
-// POST /api/peminjaman - Mencatat transaksi peminjaman baru
+// POST /api/peminjaman - Mencatat transaksi peminjaman baru (transaksional + row lock)
 export const createPeminjaman = async (req, res) => {
   try {
     const { bookId, startDate, endDate, peminjamNama } = req.body;
     const isNum = !isNaN(Number(bookId));
 
-    const book = await Produk.findOne({
-      where: isNum
-        ? { [Op.or]: [{ id: Number(bookId) }, { kode: String(bookId) }] }
-        : { kode: String(bookId) }
+    const outcome = await runTransaction(async (t) => {
+      const txOpt = t ? { transaction: t } : {};
+      const lockOpt = t?.LOCK?.UPDATE ? { lock: t.LOCK.UPDATE } : {};
+
+      const book = await Produk.findOne({
+        where: isNum
+          ? { [Op.or]: [{ id: Number(bookId) }, { kode: String(bookId) }] }
+          : { kode: String(bookId) },
+        ...txOpt,
+        ...lockOpt
+      });
+
+      if (!book) {
+        return { errorStatus: 404, message: 'Buku tidak ditemukan.' };
+      }
+
+      if (book.status === 'Dipinjam') {
+        return {
+          errorStatus: 400,
+          message: 'Buku sedang tidak tersedia untuk dipinjam (sedang dipinjam pengguna lain).'
+        };
+      }
+
+      const tempKode = `TMP-${crypto.randomUUID().slice(0, 8)}`;
+      const newLoan = await Peminjaman.create({
+        kode: tempKode,
+        produk_id: book.id,
+        user_id: req.user?.id || null,
+        peminjam_nama: peminjamNama || req.user?.nama || 'Member Pustaka',
+        tanggal_pinjam: startDate || 'Hari ini',
+        tanggal_kembali: endDate || '14 hari ke depan',
+        sisa_waktu: '14 hari lagi',
+        status: 'Sedang dipinjam',
+        catatan: 'Peminjaman reguler'
+      }, txOpt);
+
+      let finalKode = newLoan.kode;
+      if (typeof newLoan.update === 'function') {
+        finalKode = `LOAN-${String(newLoan.id).padStart(3, '0')}`;
+        await newLoan.update({ kode: finalKode }, txOpt);
+      }
+
+      await book.update({ status: 'Dipinjam' }, txOpt);
+
+      return { book, newLoan, finalKode };
     });
 
-    if (!book) {
-      return res.status(404).json({
+    if (outcome.errorStatus) {
+      return res.status(outcome.errorStatus).json({
         status: 'error',
-        message: 'Buku tidak ditemukan.'
+        message: outcome.message
       });
     }
 
-    if (book.status === 'Dipinjam') {
-      return res.status(400).json({
-        status: 'error',
-        message: 'Buku sedang tidak tersedia untuk dipinjam (sedang dipinjam pengguna lain).'
-      });
-    }
-
-    const maxId = await Peminjaman.max('id');
-    const nextId = (Number(maxId) || 0) + 1;
-    const kode = `LOAN-${String(nextId).padStart(3, '0')}`;
-
-    const newLoan = await Peminjaman.create({
-      kode,
-      produk_id: book.id,
-      user_id: req.user?.id || null,
-      peminjam_nama: peminjamNama || req.user?.nama || 'Member Pustaka',
-      tanggal_pinjam: startDate || 'Hari ini',
-      tanggal_kembali: endDate || '14 hari ke depan',
-      sisa_waktu: '14 hari lagi',
-      status: 'Sedang dipinjam',
-      catatan: 'Peminjaman reguler'
-    });
-
-    await book.update({ status: 'Dipinjam' });
+    const { book, newLoan, finalKode } = outcome;
 
     res.status(201).json({
       status: 'success',
       message: 'Buku berhasil dipinjam! Data dicatat ke database tabel peminjaman.',
       data: {
         id: newLoan.id,
-        kode: newLoan.kode,
+        kode: finalKode,
         bookId: book.id,
         title: book.nama,
         author: book.penulis,
@@ -544,45 +576,61 @@ export const createPeminjaman = async (req, res) => {
   }
 };
 
-// DELETE /api/peminjaman/:id - Membatalkan peminjaman dan mengembalikan ketersediaan buku
+// DELETE /api/peminjaman/:id - Membatalkan peminjaman dan mengembalikan ketersediaan buku (transaksional)
 export const cancelPeminjaman = async (req, res) => {
   try {
     const { id } = req.params;
     const isNum = !isNaN(Number(id));
 
-    const loan = await Peminjaman.findOne({
-      where: isNum
-        ? { [Op.or]: [{ id: Number(id) }, { kode: String(id) }] }
-        : { kode: String(id) }
+    const outcome = await runTransaction(async (t) => {
+      const txOpt = t ? { transaction: t } : {};
+      const lockOpt = t?.LOCK?.UPDATE ? { lock: t.LOCK.UPDATE } : {};
+
+      const loan = await Peminjaman.findOne({
+        where: isNum
+          ? { [Op.or]: [{ id: Number(id) }, { kode: String(id) }] }
+          : { kode: String(id) },
+        ...txOpt,
+        ...lockOpt
+      });
+
+      if (!loan) {
+        return {
+          errorStatus: 404,
+          message: `Data peminjaman dengan ID '${id}' tidak ditemukan di database.`
+        };
+      }
+
+      if (
+        req.user?.role === ROLES.MEMBER &&
+        loan.user_id !== req.user.id &&
+        loan.peminjam_nama !== req.user.nama
+      ) {
+        return {
+          errorStatus: 403,
+          message: 'Akses ditolak. Anda hanya dapat membatalkan peminjaman milik sendiri.'
+        };
+      }
+
+      await loan.update({
+        status: 'Dibatalkan',
+        catatan: 'Dibatalkan oleh pengguna'
+      }, txOpt);
+
+      await Produk.update(
+        { status: 'Tersedia' },
+        { where: { id: loan.produk_id }, ...txOpt }
+      );
+
+      return { success: true };
     });
 
-    if (!loan) {
-      return res.status(404).json({
+    if (outcome.errorStatus) {
+      return res.status(outcome.errorStatus).json({
         status: 'error',
-        message: `Data peminjaman dengan ID '${id}' tidak ditemukan di database.`
+        message: outcome.message
       });
     }
-
-    if (
-      req.user?.role === ROLES.MEMBER &&
-      loan.user_id !== req.user.id &&
-      loan.peminjam_nama !== req.user.nama
-    ) {
-      return res.status(403).json({
-        status: 'error',
-        message: 'Akses ditolak. Anda hanya dapat membatalkan peminjaman milik sendiri.'
-      });
-    }
-
-    await loan.update({
-      status: 'Dibatalkan',
-      catatan: 'Dibatalkan oleh pengguna'
-    });
-
-    await Produk.update(
-      { status: 'Tersedia' },
-      { where: { id: loan.produk_id } }
-    );
 
     res.status(200).json({
       status: 'success',

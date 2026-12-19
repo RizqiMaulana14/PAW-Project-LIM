@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('partials/head') %>
+</head>
+<body class="bg-[#f8f9fa] text-slate-800 font-sans antialiased selection:bg-slate-900 selection:text-white min-h-screen w-full overflow-x-hidden">
+
+  <div class="flex flex-col md:flex-row min-h-screen w-full max-w-full overflow-x-hidden">
+    <!-- Sidebar Navigasi Pustakawan -->
+    <%- include('partials/sidebar') %>
+
+    <!-- Konten Utama: Buku yang Dipinjam -->
+    <main id="main-content" class="flex-1 min-w-0 p-6 sm:p-10 lg:p-12 max-w-7xl mx-auto space-y-8">
+      <header class="space-y-1">
+        <span class="text-[11px] font-bold tracking-widest text-slate-500 uppercase">
+          Monitoring Sirkulasi • Pustaka LIM
+        </span>
+        <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight font-heading">
+          Buku yang Dipinjam
+        </h1>
+        <p class="text-sm text-slate-600">
+          Daftar buku yang sedang dipinjam beserta nama peminjam dan tanggal peminjaman.
+        </p>
+      </header>
+
+      <!-- Tabel Ringkas Buku yang Dipinjam -->
+      <section class="bg-white border border-slate-200/90 rounded-2xl shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs text-slate-700">
+            <thead class="bg-slate-50/80 border-b border-slate-200/80 text-[11px] uppercase tracking-wider text-slate-500 font-bold">
+              <tr>
+                <th class="px-5 py-3.5">Nama Buku</th>
+                <th class="px-4 py-3.5">Nama Peminjam</th>
+                <th class="px-4 py-3.5 whitespace-nowrap">Tanggal Mulai Pinjam</th>
+                <th class="px-4 py-3.5 whitespace-nowrap">Tanggal Kembali Pinjam</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <% if (activeLoans && activeLoans.length > 0) { %>
+                <% activeLoans.forEach((loan) => { %>
+                  <tr class="hover:bg-slate-50/70 transition-colors">
+                    <td class="px-5 py-3.5 font-bold text-slate-900"><%= loan.title %></td>
+                    <td class="px-4 py-3.5 font-medium text-slate-700"><%= loan.peminjamNama %></td>
+                    <td class="px-4 py-3.5 whitespace-nowrap text-slate-700"><%= loan.startDate %></td>
+                    <td class="px-4 py-3.5 whitespace-nowrap text-slate-700"><%= loan.endDate %></td>
+                  </tr>
+                <% }); %>
+              <% } else { %>
+                <tr>
+                  <td colspan="4" class="px-5 py-12 text-center text-slate-500">
+                    Saat ini tidak ada buku yang sedang dipinjam.
+                  </td>
+                </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+</body>
+</html>

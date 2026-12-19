@@ -11,6 +11,9 @@ import apiRoutes from '../../routes/apiRoutes.js';
 import { buku, katalogList, kategoriList } from '../fixtures/katalog.js';
 
 vi.mock('../../models/index.js', () => ({
+  sequelize: {
+    transaction: (fn) => fn({ LOCK: { UPDATE: 'UPDATE' } })
+  },
   Produk: {
     findAll: vi.fn(),
     findOne: vi.fn(),

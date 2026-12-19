@@ -4,6 +4,44 @@ html, body {
   position: relative;
 }
 
+/* Skip link untuk navigasi keyboard */
+.skip-link {
+  position: fixed;
+  top: -100%;
+  left: 1rem;
+  z-index: 100;
+  padding: 0.625rem 1rem;
+  border-radius: 0.75rem;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2);
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+  top: 1rem;
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+/* Focus ring jelas untuk navigasi keyboard (WCAG 2.4.7 & 2.4.11) */
+:focus-visible {
+  outline: 2px solid #0f172a;
+  outline-offset: 2px;
+  scroll-margin-top: 80px;
+  scroll-margin-bottom: 80px;
+}
+
+.overscroll-contain {
+  overscroll-behavior: contain;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
@@ -45,4 +83,18 @@ html, body {
 
 .book-card:hover {
   transform: translateY(-3px);
+}
+
+/* Hormati preferensi pengurangan gerak (prefers-reduced-motion) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .book-card:hover {
+    transform: none;
+  }
 }

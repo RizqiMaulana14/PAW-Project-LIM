@@ -81,45 +81,40 @@ function renderKatalogCards(booksList) {
     const safeCoverBg = escapeHtml(book.coverBg || book.cover_bg || 'bg-slate-100');
 
     return `
-      <div class="bg-white border border-slate-200/90 hover:border-slate-300 rounded-2xl p-4 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between group book-card" id="card-${safeId}" data-id="${safeId}">
-        
-        <div class="h-44 rounded-xl ${safeCoverBg} p-3.5 flex flex-col justify-between relative overflow-hidden mb-3 border border-slate-100">
-          <div class="flex items-start justify-between relative z-10">
-            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-white/70 backdrop-blur-sm text-slate-700">
-              ${safeCategory}
-            </span>
-
-            ${isAvailable 
-              ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-sm">
-                   <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5 animate-pulse"></span>
-                   Tersedia
-                 </span>`
-              : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-500 border border-slate-200 shadow-sm">
-                   <span class="w-1.5 h-1.5 rounded-full bg-slate-400 mr-1.5"></span>
-                   Dipinjam
-                 </span>`
-            }
+      <div class="bg-white border border-slate-200/90 hover:border-slate-300 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow duration-200 flex flex-col justify-between gap-3 group book-card" id="card-${safeId}" data-id="${safeId}">
+        <div class="space-y-3">
+          <div class="h-40 rounded-xl ${safeCoverBg} flex items-center justify-center border border-slate-100">
+            <span class="text-xs text-slate-500 font-mono tracking-widest uppercase">Cover Buku</span>
           </div>
 
-          <div class="text-center my-auto py-1">
-            <span class="text-xs text-slate-400 font-mono tracking-widest uppercase">Cover Buku</span>
-          </div>
+          <div class="space-y-2">
+            <div>
+              ${isAvailable 
+                ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5 animate-pulse" aria-hidden="true"></span>
+                     Tersedia
+                   </span>`
+                : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                     <span class="w-1.5 h-1.5 rounded-full bg-slate-400 mr-1.5" aria-hidden="true"></span>
+                     Dipinjam
+                   </span>`
+              }
+            </div>
 
-          <div class="flex items-center justify-between text-[10px] text-slate-500 font-mono">
-            <span>${safeRak}</span>
-            <span>${safeKode}</span>
-          </div>
-        </div>
+            <div class="space-y-0.5">
+              <h3 class="text-base font-bold text-slate-900 leading-snug">
+                <button type="button" class="w-full text-left group-hover:text-blue-600 transition-colors line-clamp-2 rounded" data-id="${safeId}" onclick="openDetailModal(this.dataset.id)" title="${safeTitle}">
+                  ${safeTitle}
+                </button>
+              </h3>
+              <p class="text-xs text-slate-600 truncate">${safeAuthor} (<span class="tabular-nums">${safeTahun}</span>)</p>
+            </div>
 
-        <div class="space-y-1 mb-3">
-          <div class="flex items-center justify-between text-[11px] text-slate-400">
-            <span>Tahun: <strong class="text-slate-700">${safeTahun}</strong></span>
-            <span>Rak: <strong class="text-slate-700">${safeRak}</strong></span>
+            <div class="space-y-1 text-xs">
+              <p class="text-slate-700 font-medium truncate">${safeCategory}</p>
+              <p class="text-slate-500">Rak: <strong class="text-slate-800">${safeRak}</strong></p>
+            </div>
           </div>
-          <h3 class="text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-1 leading-snug cursor-pointer" data-id="${safeId}" onclick="openDetailModal(this.dataset.id)" title="${safeTitle}">
-            ${safeTitle}
-          </h3>
-          <p class="text-xs text-slate-400 truncate">${safeAuthor}</p>
         </div>
 
         <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
@@ -190,35 +185,134 @@ function showToast(title, desc) {
   }, 3000);
 }
 
-// 6. Interaksi kalender dan log peminjaman
+// 6. Interaksi kalender dinamis dan log peminjaman
 function setupCalendarInteraction() {
   const daysGrid = document.getElementById('calendarDaysGrid');
+  const monthLabel = document.getElementById('calMonthLabel');
+  const prevBtn = document.getElementById('calPrevBtn');
+  const nextBtn = document.getElementById('calNextBtn');
   const startDateInput = document.getElementById('borrowStartDate');
   const endDateInput = document.getElementById('borrowEndDate');
-  const conflictAlert = document.getElementById('conflictAlert');
   if (!daysGrid) return;
 
-  daysGrid.addEventListener('click', (e) => {
-    const dayEl = e.target.closest('span');
-    if (!dayEl || dayEl.classList.contains('text-slate-400') || dayEl.classList.contains('text-slate-300')) return;
+  const isBorrowed = daysGrid.dataset.bookStatus === 'Dipinjam';
+  const monthNames = [
+    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+  ];
 
-    const dayNumber = parseInt(dayEl.textContent.trim(), 10);
-    if (!dayNumber || isNaN(dayNumber)) return;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
 
-    const startDay = dayNumber;
-    const endDay = Math.min(30, startDay + 7);
+  let viewYear = today.getFullYear();
+  let viewMonth = today.getMonth();
+  let selectedStart = new Date(today);
+  let selectedEnd = new Date(today);
+  selectedEnd.setDate(selectedEnd.getDate() + 7);
 
-    if (startDateInput) startDateInput.value = `${startDay} Juni 2025`;
-    if (endDateInput) endDateInput.value = `${endDay} Juni 2025`;
+  function formatIndoDate(date) {
+    return `${date.getDate()} ${monthNames[date.getMonth()]} ${date.getFullYear()}`;
+  }
 
-    if (conflictAlert) {
-      if ((startDay >= 18 && startDay <= 22) || (endDay >= 18 && endDay <= 22)) {
-        conflictAlert.classList.remove('hidden');
+  function updateInputs() {
+    if (startDateInput) startDateInput.value = formatIndoDate(selectedStart);
+    if (endDateInput) endDateInput.value = formatIndoDate(selectedEnd);
+  }
+
+  function renderCalendar() {
+    if (monthLabel) monthLabel.textContent = `${monthNames[viewMonth]} ${viewYear}`;
+    const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+    const prevMonthDays = new Date(viewYear, viewMonth, 0).getDate();
+
+    let html = '';
+
+    for (let i = firstDay - 1; i >= 0; i--) {
+      html += `<span class="p-2 text-slate-300 select-none">${prevMonthDays - i}</span>`;
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const current = new Date(viewYear, viewMonth, day);
+      current.setHours(0, 0, 0, 0);
+      const time = current.getTime();
+      const isToday = time === today.getTime();
+      const isPast = time < today.getTime();
+      const isStart = !isBorrowed && time === selectedStart.getTime();
+      const isEnd = !isBorrowed && time === selectedEnd.getTime();
+      const isInRange = !isBorrowed && time > selectedStart.getTime() && time < selectedEnd.getTime();
+
+      let classes = 'p-2 rounded-lg transition-colors select-none ';
+      if (isStart) {
+        classes += 'bg-slate-900 text-white font-bold rounded-l-lg rounded-r-none cursor-pointer';
+      } else if (isEnd) {
+        classes += 'bg-slate-900 text-white font-bold rounded-r-lg rounded-l-none cursor-pointer';
+      } else if (isInRange) {
+        classes += 'bg-slate-800 text-white font-medium rounded-none cursor-pointer';
+      } else if (isBorrowed) {
+        classes += 'bg-slate-100/70 text-slate-400 line-through cursor-not-allowed';
+      } else if (isPast) {
+        classes += 'text-slate-300 cursor-not-allowed';
       } else {
-        conflictAlert.classList.add('hidden');
+        classes += 'text-slate-700 hover:bg-slate-100 cursor-pointer';
+      }
+
+      if (isToday && !isStart && !isEnd && !isInRange) {
+        classes += ' ring-1 ring-blue-500 font-semibold';
+      }
+
+      const clickable = !isBorrowed && !isPast;
+      if (clickable) {
+        html += `<button type="button" class="${classes}" data-day="${day}" data-clickable="true" aria-label="Pilih tanggal ${day} ${monthNames[viewMonth]} ${viewYear}" aria-pressed="${isStart}">${day}</button>`;
+      } else {
+        html += `<span class="${classes}" aria-disabled="true">${day}</span>`;
       }
     }
+
+    const totalCells = firstDay + daysInMonth;
+    const remainder = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+    for (let i = 1; i <= remainder; i++) {
+      html += `<span class="p-2 text-slate-300 select-none">${i}</span>`;
+    }
+
+    daysGrid.innerHTML = html;
+  }
+
+  prevBtn?.addEventListener('click', () => {
+    viewMonth -= 1;
+    if (viewMonth < 0) {
+      viewMonth = 11;
+      viewYear -= 1;
+    }
+    renderCalendar();
   });
+
+  nextBtn?.addEventListener('click', () => {
+    viewMonth += 1;
+    if (viewMonth > 11) {
+      viewMonth = 0;
+      viewYear += 1;
+    }
+    renderCalendar();
+  });
+
+  daysGrid.addEventListener('click', (e) => {
+    const dayEl = e.target.closest('button[data-day]');
+    if (!dayEl || dayEl.dataset.clickable !== 'true') return;
+
+    const dayNumber = parseInt(dayEl.dataset.day, 10);
+    selectedStart = new Date(viewYear, viewMonth, dayNumber);
+    selectedStart.setHours(0, 0, 0, 0);
+    selectedEnd = new Date(selectedStart);
+    selectedEnd.setDate(selectedEnd.getDate() + 7);
+
+    updateInputs();
+    renderCalendar();
+  });
+
+  if (!isBorrowed) {
+    updateInputs();
+  }
+  renderCalendar();
 }
 
 async function handleConfirmBorrow(e) {
@@ -256,7 +350,7 @@ async function handleConfirmBorrow(e) {
           window.location.href = '/log-peminjaman';
         }, 1200);
       } else {
-        alert('✅ Buku berhasil dipinjam! Data dicatat ke database.');
+        alert('Buku berhasil dipinjam!');
         window.location.href = '/log-peminjaman';
       }
     } else {
@@ -283,16 +377,27 @@ function switchLogTab(tabName) {
 
   if (tabName === 'aktif') {
     btnAktif.className = 'pb-3 border-b-2 border-slate-900 text-slate-900 transition-colors';
-    btnRiwayat.className = 'pb-3 border-b-2 border-transparent text-slate-400 hover:text-slate-700 transition-colors';
+    btnRiwayat.className = 'pb-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors';
+    btnAktif?.setAttribute('aria-selected', 'true');
+    btnRiwayat?.setAttribute('aria-selected', 'false');
     contentAktif?.classList.remove('hidden');
     contentRiwayat?.classList.add('hidden');
   } else {
     btnRiwayat.className = 'pb-3 border-b-2 border-slate-900 text-slate-900 transition-colors';
-    btnAktif.className = 'pb-3 border-b-2 border-transparent text-slate-400 hover:text-slate-700 transition-colors';
+    btnAktif.className = 'pb-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors';
+    btnRiwayat?.setAttribute('aria-selected', 'true');
+    btnAktif?.setAttribute('aria-selected', 'false');
     contentRiwayat?.classList.remove('hidden');
     contentAktif?.classList.add('hidden');
   }
 }
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeDetailModal?.();
+    closeCancelModal?.();
+  }
+});
 
 function confirmCancelLoan(loanId, title) {
   pendingCancelLoanId = loanId;
@@ -334,7 +439,7 @@ async function executeCancelLoan() {
       if (tabCount) tabCount.textContent = remaining;
       if (badge) badge.textContent = remaining;
 
-      showToast('Peminjaman Dibatalkan', 'Buku kembali tersedia di database.');
+      showToast('Peminjaman Dibatalkan', 'Buku kembali tersedia di katalog.');
       closeCancelModal();
     }
   } catch (err) {

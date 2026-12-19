@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('partials/head') %>
+</head>
+<body class="bg-[#f8f9fa] text-slate-800 font-sans antialiased selection:bg-slate-900 selection:text-white min-h-screen w-full overflow-x-hidden">
+
+  <div class="flex flex-col md:flex-row min-h-screen w-full max-w-full overflow-x-hidden">
+    <!-- Sidebar Navigasi Pustakawan -->
+    <%- include('partials/sidebar') %>
+
+    <!-- Konten Utama: Status Sistem -->
+    <main id="main-content" class="flex-1 min-w-0 p-6 sm:p-10 lg:p-12 max-w-7xl mx-auto space-y-8">
+      <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-bold tracking-widest text-slate-500 uppercase">
+              Monitoring Internal • Pustaka LIM
+            </span>
+            <span class="text-xs px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200">
+              <i class="fa-solid fa-circle text-[8px] mr-1 text-emerald-500" aria-hidden="true"></i>Online
+            </span>
+          </div>
+          <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight font-heading">
+            Status Sistem
+          </h1>
+          <p class="text-sm text-slate-600">
+            Informasi kesehatan server, koneksi database, dan ringkasan koleksi internal.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onclick="fetchLiveSystemStatus()"
+          title="Perbarui Status Server"
+          class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-sm transition-colors flex items-center space-x-1.5 shrink-0"
+        >
+          <i class="fa-solid fa-rotate text-xs text-slate-500" id="statusRefreshIcon" aria-hidden="true"></i>
+          <span>Cek Status Server</span>
+        </button>
+      </header>
+
+      <!-- 4 Grid Kartu Status -->
+      <section aria-label="Ringkasan status sistem" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Card 1: Database Status -->
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm space-y-2">
+          <div class="flex items-center justify-between text-xs text-slate-500">
+            <span class="font-medium">Koneksi Database</span>
+            <i class="fa-solid fa-server text-emerald-600" aria-hidden="true"></i>
+          </div>
+          <div class="flex items-center space-x-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" id="adminDbDot" aria-hidden="true"></span>
+            <span class="text-base font-extrabold text-slate-900 font-heading" id="adminDbStatusText">Connected</span>
+          </div>
+          <p class="text-[11px] text-slate-500 font-mono truncate" id="adminDbNameText">
+            PostgreSQL: <%= appConfig.db.name %>
+          </p>
+        </div>
+
+        <!-- Card 2: Uptime Server -->
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm space-y-2">
+          <div class="flex items-center justify-between text-xs text-slate-500">
+            <span class="font-medium">Server Uptime</span>
+            <i class="fa-regular fa-clock text-blue-600" aria-hidden="true"></i>
+          </div>
+          <div class="text-base font-extrabold text-slate-900 font-heading tabular-nums" id="adminServerUptime">
+            Memuat…
+          </div>
+          <p class="text-[11px] text-slate-500 font-mono truncate" id="adminServerPort">
+            Port: <%= appConfig.port %> (Express.js)
+          </p>
+        </div>
+
+        <!-- Card 3: Timestamp Server -->
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm space-y-2">
+          <div class="flex items-center justify-between text-xs text-slate-500">
+            <span class="font-medium">Timestamp Server</span>
+            <i class="fa-regular fa-calendar-check text-purple-600" aria-hidden="true"></i>
+          </div>
+          <div class="text-xs font-bold text-slate-900 font-mono truncate pt-1 tabular-nums" id="adminTimestampText">
+            Sinkronisasi…
+          </div>
+          <p class="text-[11px] text-slate-500 font-mono">
+            Waktu Lokal Indonesia
+          </p>
+        </div>
+
+        <!-- Card 4: Total Koleksi -->
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm space-y-2">
+          <div class="flex items-center justify-between text-xs text-slate-500">
+            <span class="font-medium">Total Produk Aktif</span>
+            <i class="fa-solid fa-boxes-stacked text-amber-600" aria-hidden="true"></i>
+          </div>
+          <div class="text-base font-extrabold text-slate-900 font-heading tabular-nums">
+            <span id="adminTotalBooksCount"><%= stats.total %></span> judul buku
+          </div>
+          <p class="text-[11px] text-slate-500 tabular-nums">
+            <span class="text-emerald-600 font-semibold" id="adminAvailCount"><%= stats.available %> Tersedia</span> •
+            <span class="text-slate-500" id="adminBorrowCount"><%= stats.borrowed %> Dipinjam</span>
+          </p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      fetchLiveSystemStatus();
+    });
+
+    async function fetchLiveSystemStatus() {
+      const refreshIcon = document.getElementById('statusRefreshIcon');
+      if (refreshIcon) refreshIcon.classList.add('fa-spin');
+
+      try {
+        const res = await fetch('/api/status');
+        const data = await res.json();
+
+        if (data.database && data.database.status === 'connected') {
+          document.getElementById('adminDbDot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse';
+          document.getElementById('adminDbStatusText').textContent = 'Connected';
+          document.getElementById('adminDbNameText').textContent = `Database: ${data.database.name || 'db_lim_library'}`;
+        } else {
+          document.getElementById('adminDbDot').className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+          document.getElementById('adminDbStatusText').textContent = 'Disconnected';
+        }
+
+        document.getElementById('adminServerUptime').textContent = data.uptime || '0m';
+        document.getElementById('adminTimestampText').textContent = data.timestamp || new Date().toLocaleString();
+      } catch (err) {
+        console.error('Error saat sinkronisasi status:', err);
+      } finally {
+        if (refreshIcon) {
+          setTimeout(() => refreshIcon.classList.remove('fa-spin'), 400);
+        }
+      }
+    }
+  </script>
+</body>
+</html>

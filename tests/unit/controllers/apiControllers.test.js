@@ -16,6 +16,9 @@ import { Kategori, Peminjaman, Produk } from '../../../models/index.js';
 import { buku, bukuDipinjam, kategoriList, loanActive, loanHistory } from '../../fixtures/katalog.js';
 
 vi.mock('../../../models/index.js', () => ({
+  sequelize: {
+    transaction: (fn) => fn({ LOCK: { UPDATE: 'UPDATE' } })
+  },
   Produk: {
     findAll: vi.fn(),
     findOne: vi.fn(),
@@ -93,9 +96,9 @@ describe('Controller API (apiControllers)', () => {
   });
 
   it('createProduk membuat kategori via nama, generate kode otomatis, dan menangani 500', async () => {
+    const mockCreated = { id: 11, update: vi.fn().mockResolvedValue(true) };
     Kategori.findOrCreate.mockResolvedValue([{ id: 3, nama: 'Sains' }]);
-    Produk.max.mockResolvedValue(10);
-    Produk.create.mockResolvedValue({ id: 11 });
+    Produk.create.mockResolvedValue(mockCreated);
     Produk.findByPk.mockResolvedValue({ ...buku, id: 11, kode: 'BOK-011' });
 
     const resOk = createMockRes();
@@ -105,11 +108,16 @@ describe('Controller API (apiControllers)', () => {
     );
     expect(Kategori.findOrCreate).toHaveBeenCalledOnce();
     expect(Produk.create).toHaveBeenCalledWith(
-      expect.objectContaining({ kode: 'BOK-011', kategori_id: 3 })
+      expect.objectContaining({ kategori_id: 3 }),
+      expect.objectContaining({ transaction: expect.any(Object) })
+    );
+    expect(mockCreated.update).toHaveBeenCalledWith(
+      { kode: 'BOK-011' },
+      expect.objectContaining({ transaction: expect.any(Object) })
     );
     expect(resOk.status).toHaveBeenCalledWith(201);
 
-    Produk.max.mockRejectedValue(new Error('Insert gagal'));
+    Produk.create.mockRejectedValue(new Error('Insert gagal'));
     const resErr = createMockRes();
     await createProduk({ body: { nama: 'Test', penulis: 'Tester' } }, resErr);
     expect(resErr.status).toHaveBeenCalledWith(500);

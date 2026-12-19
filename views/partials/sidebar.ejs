@@ -1,4 +1,7 @@
-<!-- Sidebar Navigasi Pustaka (Terpisah berdasarkan Role RBAC) -->
+<!-- Skip link untuk navigasi keyboard -->
+<a href="#main-content" class="skip-link">Loncat ke konten utama</a>
+
+<!-- Sidebar Navigasi Pustaka -->
 <%
   const isPustakawan = typeof currentUser !== 'undefined' && currentUser && currentUser.role === 'pustakawan';
   const userName = typeof currentUser !== 'undefined' && currentUser ? currentUser.nama : 'Pengguna';
@@ -9,100 +12,92 @@
 
   <div class="space-y-6">
     <!-- Brand Header -->
-    <a href="<%= isPustakawan ? '/admin' : '/katalog' %>" class="flex items-center space-x-3 group">
-      <div class="w-10 h-10 rounded-xl <%= isPustakawan ? 'bg-slate-900 text-amber-400' : 'bg-slate-200 text-slate-700 group-hover:bg-slate-900 group-hover:text-white' %> flex items-center justify-center font-bold transition-all shadow-sm">
-        <i class="fa-solid fa-book-bookmark text-base"></i>
+    <a href="<%= isPustakawan ? '/admin' : '/katalog' %>" class="flex items-center space-x-3 group rounded-xl">
+      <div class="w-10 h-10 rounded-xl <%= isPustakawan ? 'bg-slate-900 text-amber-400' : 'bg-slate-200 text-slate-700 group-hover:bg-slate-900 group-hover:text-white' %> flex items-center justify-center font-bold transition-colors shadow-sm">
+        <i class="fa-solid fa-book-bookmark text-base" aria-hidden="true"></i>
       </div>
       <div>
         <h2 class="font-extrabold text-base tracking-tight text-slate-900 font-heading">Pustaka</h2>
-        <p class="text-[11px] text-slate-400 font-medium">
+        <p class="text-[11px] text-slate-500 font-medium">
           <%= isPustakawan ? 'Panel Pustakawan • LIM' : 'Ruang Baca Member • LIM' %>
         </p>
       </div>
     </a>
 
     <!-- Nav Menu List (Terpisah sesuai Role) -->
-    <nav class="space-y-1.5 text-sm font-medium">
+    <nav aria-label="Navigasi utama" class="space-y-1.5 text-sm font-medium">
       <% if (isPustakawan) { %>
         <div class="pb-1">
-          <span class="text-[10px] font-bold tracking-wider text-slate-400 uppercase px-3.5">Menu Pustakawan</span>
+          <span class="text-[10px] font-bold tracking-wider text-slate-500 uppercase px-3.5">Menu Pustakawan</span>
         </div>
 
         <a
           href="/admin"
-          class="flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all <%= currentRoute === 'admin' ? 'bg-slate-900 text-white font-semibold shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' %>"
+          <% if (currentRoute === 'admin') { %>aria-current="page"<% } %>
+          class="flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-colors <%= currentRoute === 'admin' ? 'bg-slate-900 text-white font-semibold shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' %>"
         >
           <div class="flex items-center space-x-3">
-            <i class="fa-solid fa-gauge-high w-4 text-center <%= currentRoute === 'admin' ? 'text-amber-400' : 'text-slate-500' %>"></i>
+            <i class="fa-solid fa-gauge-high w-4 text-center <%= currentRoute === 'admin' ? 'text-amber-400' : 'text-slate-500' %>" aria-hidden="true"></i>
             <span>Kelola Koleksi</span>
           </div>
         </a>
 
         <a
           href="/admin/members"
-          class="flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all <%= currentRoute === 'members' ? 'bg-slate-900 text-white font-semibold shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' %>"
+          <% if (currentRoute === 'members') { %>aria-current="page"<% } %>
+          class="flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-colors <%= currentRoute === 'members' ? 'bg-slate-900 text-white font-semibold shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' %>"
         >
           <div class="flex items-center space-x-3">
-            <i class="fa-solid fa-users w-4 text-center <%= currentRoute === 'members' ? 'text-amber-400' : 'text-slate-500' %>"></i>
+            <i class="fa-solid fa-users w-4 text-center <%= currentRoute === 'members' ? 'text-amber-400' : 'text-slate-500' %>" aria-hidden="true"></i>
             <span>Kelola Member</span>
           </div>
         </a>
 
-        <div class="pt-3 pb-1">
-          <span class="text-[10px] font-bold tracking-wider text-slate-400 uppercase px-3.5">Akses Katalog</span>
-        </div>
-
         <a
-          href="/katalog"
-          class="flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-colors <%= currentRoute === 'katalog' ? 'bg-slate-100 text-slate-900 font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' %>"
+          href="/admin/peminjaman"
+          <% if (currentRoute === 'admin-peminjaman') { %>aria-current="page"<% } %>
+          class="flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-colors <%= currentRoute === 'admin-peminjaman' ? 'bg-slate-900 text-white font-semibold shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' %>"
         >
           <div class="flex items-center space-x-3">
-            <i class="fa-regular fa-compass w-4 text-center"></i>
-            <span>Lihat Katalog</span>
+            <i class="fa-solid fa-book-open-reader w-4 text-center <%= currentRoute === 'admin-peminjaman' ? 'text-amber-400' : 'text-slate-500' %>" aria-hidden="true"></i>
+            <span>Buku yang Dipinjam</span>
           </div>
         </a>
 
         <a
-          href="/log-peminjaman"
-          class="flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-colors <%= currentRoute === 'log' ? 'bg-slate-100 text-slate-900 font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' %>"
+          href="/admin/status"
+          <% if (currentRoute === 'admin-status') { %>aria-current="page"<% } %>
+          class="flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-colors <%= currentRoute === 'admin-status' ? 'bg-slate-900 text-white font-semibold shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' %>"
         >
           <div class="flex items-center space-x-3">
-            <i class="fa-regular fa-calendar-check w-4 text-center"></i>
-            <span>Log Peminjaman</span>
+            <i class="fa-solid fa-heart-pulse w-4 text-center <%= currentRoute === 'admin-status' ? 'text-amber-400' : 'text-slate-500' %>" aria-hidden="true"></i>
+            <span>Status Sistem</span>
           </div>
         </a>
       <% } else { %>
         <a
           href="/katalog"
+          <% if (currentRoute === 'katalog') { %>aria-current="page"<% } %>
           class="flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-colors <%= currentRoute === 'katalog' ? 'bg-slate-100 text-slate-900 font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' %>"
         >
           <div class="flex items-center space-x-3">
-            <i class="fa-regular fa-compass w-4 text-center"></i>
+            <i class="fa-regular fa-compass w-4 text-center" aria-hidden="true"></i>
             <span>Katalog</span>
           </div>
         </a>
 
         <a
           href="/log-peminjaman"
+          <% if (currentRoute === 'log') { %>aria-current="page"<% } %>
           class="flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-colors <%= currentRoute === 'log' ? 'bg-slate-100 text-slate-900 font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' %>"
         >
           <div class="flex items-center space-x-3">
-            <i class="fa-regular fa-calendar-check w-4 text-center"></i>
+            <i class="fa-regular fa-calendar-check w-4 text-center" aria-hidden="true"></i>
             <span>Log Peminjaman</span>
           </div>
-          <span class="w-5 h-5 rounded-full bg-slate-900 text-white text-[11px] font-bold flex items-center justify-center font-mono" id="sidebarActiveLoanBadge">
+          <span class="w-5 h-5 rounded-full bg-slate-900 text-white text-[11px] font-bold flex items-center justify-center font-mono tabular-nums" id="sidebarActiveLoanBadge" aria-label="Jumlah peminjaman aktif">
             <%= typeof loanStats !== 'undefined' ? loanStats.activeCount : 0 %>
           </span>
-        </a>
-
-        <a
-          href="/jadwal"
-          class="flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-colors <%= currentRoute === 'jadwal' ? 'bg-slate-100 text-slate-900 font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' %>"
-        >
-          <div class="flex items-center space-x-3">
-            <i class="fa-regular fa-calendar-days w-4 text-center"></i>
-            <span>Jadwal & Pinjam</span>
-          </div>
         </a>
       <% } %>
     </nav>
@@ -110,25 +105,27 @@
 
   <!-- Bottom User Profile & Logout -->
   <div class="space-y-3 pt-6 border-t border-slate-100">
-    <div class="flex items-center justify-between pt-1">
+    <div class="flex items-center justify-between gap-2 pt-1">
       <div class="flex items-center space-x-3 min-w-0">
-        <div class="w-9 h-9 rounded-full shrink-0 <%= isPustakawan ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-slate-300 text-slate-700' %> flex items-center justify-center font-bold text-xs uppercase">
+        <div class="w-9 h-9 rounded-full shrink-0 <%= isPustakawan ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-slate-300 text-slate-700' %> flex items-center justify-center font-bold text-xs uppercase" aria-hidden="true">
           <%= initials %>
         </div>
         <div class="leading-tight min-w-0">
-          <h5 class="text-xs font-bold text-slate-900 truncate"><%= userName %></h5>
-          <p class="text-[11px] text-slate-400 truncate">
+          <p class="text-xs font-bold text-slate-900 truncate"><%= userName %></p>
+          <p class="text-[11px] text-slate-500 truncate">
             <%= isPustakawan ? 'Pustakawan' : 'Member' %><%= userCode ? ` • ${userCode}` : '' %>
           </p>
         </div>
       </div>
 
       <button
+        type="button"
         onclick="handleLogout()"
-        class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0"
+        aria-label="Keluar dari akun"
+        class="w-9 h-9 flex items-center justify-center rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0"
         title="Keluar (Logout)"
       >
-        <i class="fa-solid fa-right-from-bracket text-sm"></i>
+        <i class="fa-solid fa-right-from-bracket text-sm" aria-hidden="true"></i>
       </button>
     </div>
   </div>
