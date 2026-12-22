@@ -6,6 +6,10 @@ import { appConfig } from '../config/appConfig.js';
 import { testDbConnection } from '../config/db.js';
 import { formatTimestamp, formatUptime } from '../utils/helpers.js';
 import { ROLES } from '../config/rbac.js';
+import {
+  notifyAdminPeminjaman,
+  notifyAdminPembatalanPeminjaman
+} from '../services/telegram.service.js';
 
 // Menjalankan operasi multi-langkah di dalam transaksi atomik
 async function runTransaction(callback) {
@@ -554,6 +558,18 @@ export const createPeminjaman = async (req, res) => {
 
     const { book, newLoan, finalKode } = outcome;
 
+    // Kirim notifikasi Telegram ke admin setelah transaksi DB berhasil (non-blocking error)
+    await notifyAdminPeminjaman({
+      kode: finalKode,
+      bookKode: book.kode || `BOK-${String(book.id).padStart(3, '0')}`,
+      title: book.nama,
+      author: book.penulis,
+      peminjamNama: newLoan.peminjam_nama,
+      startDate: newLoan.tanggal_pinjam,
+      endDate: newLoan.tanggal_kembali,
+      status: 'Sedang dipinjam'
+    });
+
     res.status(201).json({
       status: 'success',
       message: 'Buku berhasil dipinjam! Data dicatat ke database tabel peminjaman.',
@@ -622,7 +638,7 @@ export const cancelPeminjaman = async (req, res) => {
         { where: { id: loan.produk_id }, ...txOpt }
       );
 
-      return { success: true };
+      return { success: true, loan };
     });
 
     if (outcome.errorStatus) {
@@ -631,6 +647,14 @@ export const cancelPeminjaman = async (req, res) => {
         message: outcome.message
       });
     }
+
+    // Kirim notifikasi Telegram ke admin setelah pembatalan berhasil di DB (non-blocking error)
+    await notifyAdminPembatalanPeminjaman({
+      kode: outcome.loan?.kode || id,
+      produkId: outcome.loan?.produk_id,
+      peminjamNama: outcome.loan?.peminjam_nama,
+      status: 'Dibatalkan'
+    });
 
     res.status(200).json({
       status: 'success',
