@@ -3,6 +3,7 @@ import { Op } from 'sequelize';
 import { Produk, Kategori, Peminjaman, User } from '../models/index.js';
 import { appConfig } from '../config/appConfig.js';
 import { ROLES } from '../config/rbac.js';
+import { getLibraryStatistics } from '../services/library.service.js';
 
 // Normalisasi data produk dari ORM ke format objek view
 function formatProduct(item) {
@@ -80,18 +81,15 @@ async function fetchProducts(search = '', kategori = '', status = '') {
   return items.map(formatProduct);
 }
 
-// Ringkasan statistik koleksi produk
+// Ringkasan statistik koleksi produk (DRY: reuse shared library.service.js bersama Telegram Bot)
 async function fetchProductStats() {
-  const total = await Produk.count();
-  const available = await Produk.count({ where: { status: 'Tersedia' } });
-  const borrowed = await Produk.count({ where: { status: 'Dipinjam' } });
-  const categoriesCount = await Kategori.count();
+  const stats = await getLibraryStatistics();
 
   return {
-    total: Number(total || 0),
-    available: Number(available || 0),
-    borrowed: Number(borrowed || 0),
-    categoriesCount: Number(categoriesCount || 0)
+    total: Number(stats.totalBooks || 0),
+    available: Number(stats.availableBooks || 0),
+    borrowed: Number(stats.borrowedBooks || 0),
+    categoriesCount: Number(stats.totalCategories || 0)
   };
 }
 

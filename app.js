@@ -12,6 +12,7 @@ import webRoutes from './routes/webRoutes.js';
 import chatRoutes from './routes/chat.routes.js';
 import authRoutes from './routes/authRoutes.js';
 import memberRoutes from './routes/memberRoutes.js';
+import { startTelegramBot } from './services/telegram.service.js';
 
 const __dirname = import.meta.dirname;
 
@@ -95,12 +96,14 @@ if (process.env.NODE_ENV !== 'test' && !process.env.VITEST) {
     if (dbStatus.connected) {
       await syncDatabase();
     }
+    const telegramStatus = startTelegramBot();
 
     console.log(`\n\x1b[36m${line}\x1b[0m`);
     console.log(`\x1b[1m\x1b[32m  ✔ ${appConfig.appName} v${appConfig.version} Berhasil Dijalankan\x1b[0m`);
     console.log(`\x1b[36m${line}\x1b[0m`);
     console.log(`  🌐 Server URL     : \x1b[1m\x1b[34mhttp://localhost:${PORT}\x1b[0m`);
     console.log(`  🗄️ Database       : ${dbStatus.connected ? '\x1b[32m✔ ' + dbStatus.message : '\x1b[31m✖ ' + dbStatus.message}\x1b[0m`);
+    console.log(`  🤖 Telegram Bot   : ${telegramStatus.active ? '\x1b[32m✔ ' + telegramStatus.message : '\x1b[33m⚠ ' + telegramStatus.message}\x1b[0m`);
     console.log(`  📜 Middleware Log : \x1b[32mAktif mencatat request (GET, POST, PUT, DELETE) di terminal\x1b[0m`);
     console.log(`\x1b[36m${line}\x1b[0m\n`);
   });
