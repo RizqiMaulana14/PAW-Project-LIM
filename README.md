@@ -1,6 +1,6 @@
 # Pustaka LIM — Library Integrated Management
 
-Pustaka LIM (Library Integrated Management) merupakan aplikasi web manajemen perpustakaan yang dikembangkan sebagai project berkelanjutan mata kuliah Praktikum Pengembangan Aplikasi Web (PPAW) oleh Kelompok 2. Aplikasi ini dibangun menggunakan Node.js, Express.js, EJS, Tailwind CSS, dan PostgreSQL (Sequelize ORM) untuk mengelola katalog buku, kategori, peminjaman, serta data member dengan sistem autentikasi JWT & RBAC (pustakawan dan member). Selain itu, aplikasi ini juga terintegrasi dengan Google Gemini AI sebagai asisten chat, menerapkan validasi dan sanitasi keamanan web (Joi, HTML escaping, CSP), serta dilengkapi unit dan integration testing menggunakan Vitest dan Supertest.
+Pustaka LIM (Library Integrated Management) merupakan aplikasi web manajemen perpustakaan yang dikembangkan sebagai project berkelanjutan mata kuliah Praktikum Pengembangan Aplikasi Web (PPAW) oleh Kelompok 2. Aplikasi ini dibangun menggunakan Node.js, Express.js, EJS, Tailwind CSS, dan PostgreSQL (Sequelize ORM) untuk mengelola katalog buku, kategori, peminjaman, serta data member dengan sistem autentikasi JWT & RBAC (pustakawan dan member). Selain itu, aplikasi ini juga terintegrasi dengan Google Gemini AI sebagai asisten chat, Telegram Bot (Long Polling, notifikasi proses bisnis otomatis, dan command admin berbasis shared service DRY), menerapkan validasi dan sanitasi keamanan web (Joi, HTML escaping, CSP), serta dilengkapi unit dan integration testing menggunakan Vitest dan Supertest.
 
 Repository ini merupakan **Project Berkelanjutan** mata kuliah Praktikum Pengembangan Aplikasi Web (**PPAW**) oleh **Kelompok 2**.
 
@@ -31,8 +31,9 @@ Setiap milestone pengembangan didokumentasikan secara terpisah pada direktori `d
 | **Week 11 (Testing & Coverage)** | Implementasi Unit Testing, Integration Testing, dan Code Coverage | [docs/README-Week11-Testing.md](docs/README-Week11-Testing.md) |
 | **Week 12 (Web Security)** | Validasi Input Server-Side, Sanitasi, HTML Escaping, SQLi, XSS, & CSP | [docs/README-Week12-Security.md](docs/README-Week12-Security.md) |
 | **Week 13 (Evaluasi Generative AI)** | Evaluasi Relevansi, Guardrail, Error Handling API AI, Latency, & Konsistensi Prompt | [docs/README-Week13-AI-Evaluation.md](docs/README-Week13-AI-Evaluation.md) |
+| **Week 14 (Integrasi Telegram Bot)** | Notifikasi Proses Bisnis Otomatis, Admin Bot Commands, Long Polling, & Reuse Logic (DRY) | [docs/README-Week14-Telegram.md](docs/README-Week14-Telegram.md) |
 
-> Dokumentasi tugas tambahan juga tersedia di [tugas/Tugas8.md](tugas/Tugas8.md), laporan pengujian Week 11 di [tugas/week11-tugas.md](tugas/week11-tugas.md), laporan pengujian keamanan Week 12 di [tugas/week12-tugas.md](tugas/week12-tugas.md), laporan evaluasi integrasi AI Week 13 di [tugas/week13-tugas.md](tugas/week13-tugas.md), serta kumpulan **Structural & Behavioral Diagram UML** di [assets/uml/diagram-uml.md](assets/uml/diagram-uml.md).
+> Dokumentasi tugas tambahan juga tersedia di [tugas/Tugas8.md](tugas/Tugas8.md), laporan pengujian Week 11 di [tugas/week11-tugas.md](tugas/week11-tugas.md), laporan pengujian keamanan Week 12 di [tugas/week12-tugas.md](tugas/week12-tugas.md), laporan evaluasi integrasi AI Week 13 di [tugas/week13-tugas.md](tugas/week13-tugas.md), laporan integrasi Telegram Bot Week 14 di [tugas/week14-tugas.md](tugas/week14-tugas.md), serta kumpulan **Structural & Behavioral Diagram UML** di [assets/uml/diagram-uml.md](assets/uml/diagram-uml.md).
 
 ---
 
@@ -44,6 +45,7 @@ Setiap milestone pengembangan didokumentasikan secara terpisah pada direktori `d
 - **Validasi & Keamanan**: Joi (`^18.3.2`), sanitasi input server-side (`sanitizeText`/`sanitizeObject`), HTML escaping (`<%= %>` & `escapeHtml`), *parameterized query* Sequelize, serta security headers & Content Security Policy (CSP)
 - **Autentikasi & Otorisasi**: JWT (`jsonwebtoken`) via HttpOnly Cookie, `bcrypt`, & RBAC (`pustakawan`, `member`)
 - **Generative AI**: Google Gemini API (`@google/generative-ai`)
+- **Integrasi Messaging & Bot**: Telegram Bot API (`node-telegram-bot-api` `^2.5.0`, Long Polling)
 - **Testing & Coverage**: Vitest (`5.1.2`), Supertest (`^7.3.2`), `@vitest/coverage-v8` (`5.1.2`)
 
 ---
@@ -53,16 +55,17 @@ Setiap milestone pengembangan didokumentasikan secara terpisah pada direktori `d
 ```text
 LIM/
 ├── assets/                 # Diagram UML (Structural & Behavioral) berbasis Mermaid
-├── config/                 # Konfigurasi app, auth/JWT, RBAC, PostgreSQL, & Gemini API
+├── config/                 # Konfigurasi app, auth/JWT, RBAC, PostgreSQL, Gemini API, & Telegram Bot
 ├── controllers/            # Logika handler web EJS, REST API, auth, member, & AI chat
 ├── database/               # Skema SQL PostgreSQL (schema_postgres.sql)
 ├── docs/                   # README dokumentasi tiap pekan
 ├── middlewares/            # Logger HTTP, sanitasi & validasi Joi, autentikasi JWT, & RBAC
+├── migrations/             # Migrasi skema database, indeks, & constraint Sequelize CLI
 ├── models/                 # Model Sequelize (User, Kategori, Produk, Peminjaman)
 ├── public/                 # Aset statis frontend (index.js dengan DOM escaping, style.css)
 ├── routes/                 # Routing web EJS, API CRUD, auth, member, & chat AI
 ├── seeders/                # Seeder data awal idempoten (seed.js)
-├── services/               # Service komunikasi Google Gemini & context builder
+├── services/               # Shared service perpustakaan (DRY), Google Gemini AI, & Telegram Bot
 ├── tests/                  # Unit test, integration test, fixtures, & setup Vitest
 ├── tugas/                  # Laporan tugas mingguan & screenshot pengujian
 ├── utils/                  # Fungsi helper (timestamp WIB, uptime, filter, sanitasi, warna status)
@@ -85,7 +88,7 @@ npm install
 
 ### 2. Konfigurasi Environment (`.env`)
 
-Salin `.env.example` menjadi `.env`, lalu sesuaikan kredensial PostgreSQL, `JWT_SECRET`, dan `GEMINI_API_KEY`:
+Salin `.env.example` menjadi `.env`, lalu sesuaikan kredensial PostgreSQL, `JWT_SECRET`, `GEMINI_API_KEY`, serta `TELEGRAM_BOT_TOKEN` dan `TELEGRAM_CHAT_ID`:
 
 ```bash
 cp .env.example .env
@@ -110,6 +113,9 @@ GEMINI_MODEL=gemini-2.5-flash
 
 JWT_SECRET=your_jwt_secret_key_here
 JWT_EXPIRES_IN=1d
+
+TELEGRAM_BOT_TOKEN=your_telegram_bot_token_here
+TELEGRAM_CHAT_ID=your_telegram_admin_chat_id_here
 ```
 
 > Pastikan file `.env` tidak di-commit ke repository (sudah tercantum pada `.gitignore`).
