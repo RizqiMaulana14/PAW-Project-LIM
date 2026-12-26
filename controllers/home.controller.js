@@ -1,11 +1,9 @@
-// Controller halaman frontend EJS murni Sequelize ORM
 import { Op } from 'sequelize';
 import { Produk, Kategori, Peminjaman, User } from '../models/index.js';
-import { appConfig } from '../config/appConfig.js';
-import { ROLES } from '../config/rbac.js';
+import { appConfig } from '../config/app.config.js';
+import { ROLES } from '../config/rbac.config.js';
 import { getLibraryStatistics } from '../services/library.service.js';
 
-// Normalisasi data produk dari ORM ke format objek view
 function formatProduct(item) {
   if (!item) return null;
   const raw = item.toJSON ? item.toJSON() : item;
@@ -34,7 +32,6 @@ function formatProduct(item) {
   };
 }
 
-// Query daftar produk dengan filter pencarian, kategori, dan status
 async function fetchProducts(search = '', kategori = '', status = '') {
   const whereConditions = [];
 
@@ -81,7 +78,6 @@ async function fetchProducts(search = '', kategori = '', status = '') {
   return items.map(formatProduct);
 }
 
-// Ringkasan statistik koleksi produk (DRY: reuse shared library.service.js bersama Telegram Bot)
 async function fetchProductStats() {
   const stats = await getLibraryStatistics();
 
@@ -93,7 +89,6 @@ async function fetchProductStats() {
   };
 }
 
-// Ringkasan statistik transaksi peminjaman
 async function fetchLoanStats(user = null) {
   const userFilter = user?.role === ROLES.MEMBER
     ? { [Op.or]: [{ user_id: user.id }, { peminjam_nama: user.nama }] }
@@ -112,7 +107,6 @@ async function fetchLoanStats(user = null) {
   };
 }
 
-// Halaman Login
 export const getLoginPage = (req, res) => {
   if (req.user) {
     return res.redirect(req.user.role === ROLES.PUSTAKAWAN ? '/admin' : '/katalog');
@@ -123,7 +117,6 @@ export const getLoginPage = (req, res) => {
   });
 };
 
-// Halaman 1: Katalog Buku (Beranda)
 export const getKatalog = async (req, res) => {
   try {
     const { search = '', kategori = '', status = '' } = req.query;
@@ -163,7 +156,6 @@ export const getKatalog = async (req, res) => {
   }
 };
 
-// Halaman 2: Jadwal & Form Peminjaman (personalisasi per buku spesifik)
 export const getJadwalPinjam = async (req, res) => {
   try {
     const { id } = req.params;
@@ -187,7 +179,6 @@ export const getJadwalPinjam = async (req, res) => {
 
     const book = formatProduct(record);
 
-    // Ambil peminjaman aktif khusus untuk buku ini
     const activeLoanRows = await Peminjaman.findAll({
       where: {
         produk_id: book.id,
@@ -223,7 +214,6 @@ export const getJadwalPinjam = async (req, res) => {
   }
 };
 
-// Halaman 3: Log Peminjaman
 export const getLogPeminjaman = async (req, res) => {
   try {
     const userFilter = req.user?.role === ROLES.MEMBER
@@ -311,7 +301,6 @@ export const getLogPeminjaman = async (req, res) => {
   }
 };
 
-// Halaman 4: Panel Admin (Manajemen Produk & Sistem CRUD)
 export const getAdminPanel = async (req, res) => {
   try {
     const { search = '', kategori = '', status = '' } = req.query;
@@ -351,7 +340,6 @@ export const getAdminPanel = async (req, res) => {
   }
 };
 
-// Halaman 5: Kelola Member (Khusus Pustakawan)
 export const getAdminMembers = async (req, res) => {
   try {
     const members = await User.findAll({
@@ -377,7 +365,6 @@ export const getAdminMembers = async (req, res) => {
   }
 };
 
-// Halaman 6: Buku yang Dipinjam (Monitoring khusus Pustakawan)
 export const getAdminPeminjaman = async (req, res) => {
   try {
     const includeRelations = [
@@ -450,7 +437,6 @@ export const getAdminPeminjaman = async (req, res) => {
   }
 };
 
-// Halaman 7: Status Sistem (Terpisah khusus Pustakawan)
 export const getAdminStatus = async (req, res) => {
   try {
     const stats = await fetchProductStats();

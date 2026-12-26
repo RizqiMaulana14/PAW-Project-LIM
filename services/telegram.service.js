@@ -1,6 +1,5 @@
-// Service komunikasi Telegram Bot (Long Polling, Commands Admin, dan Notifikasi Proses Bisnis)
 import { Bot } from 'node-telegram-bot-api';
-import { telegramConfig } from '../config/telegram.js';
+import { telegramConfig } from '../config/telegram.config.js';
 import {
   getLibraryStatistics,
   getLibraryTotalPerCategory,
@@ -13,13 +12,11 @@ function isTestEnvironment() {
   return process.env.NODE_ENV === 'test' || Boolean(process.env.VITEST);
 }
 
-// Validasi apakah chat ID pengirim merupakan admin/pustakawan yang diizinkan
 export function isAdminChat(chatId) {
   if (!telegramConfig.telegramChatID) return false;
   return String(chatId) === String(telegramConfig.telegramChatID).trim();
 }
 
-// Format pesan statistik perpustakaan
 export function formatLibraryStatisticsMessage(stats) {
   return [
     '📊 *STATISTIK PERPUSTAKAAN LIM*',
@@ -32,7 +29,6 @@ export function formatLibraryStatisticsMessage(stats) {
   ].join('\n');
 }
 
-// Format pesan daftar buku per kategori
 export function formatCategorySummaryMessage(categories) {
   if (!categories || categories.length === 0) {
     return '🏷️ Belum ada data kategori dengan koleksi buku.';
@@ -46,7 +42,6 @@ export function formatCategorySummaryMessage(categories) {
   return ['🏷️ *REKAP KOLEKSI PER KATEGORI*', '', ...lines].join('\n');
 }
 
-// Format pesan hasil pencarian buku
 export function formatBookSearchMessage(keyword, books) {
   if (!books || books.length === 0) {
     return `🔍 Tidak ditemukan buku dengan kata kunci "${keyword}".`;
@@ -60,9 +55,8 @@ export function formatBookSearchMessage(keyword, books) {
   return [`🔍 *HASIL PENCARIAN: "${keyword}"*`, '', ...lines].join('\n');
 }
 
-// Daftarkan semua command handler pada instance Bot (node-telegram-bot-api v2)
 function registerBotCommands(bot) {
-  // Command /start - menampilkan informasi awal & daftar command
+
   bot.command('start', async (ctx) => {
     const chatId = ctx.chat?.id;
 
@@ -88,7 +82,6 @@ function registerBotCommands(bot) {
     await ctx.reply({ text: welcomeText, parse_mode: 'Markdown' });
   });
 
-  // Command /statistik - mengambil statistik real-time dari library.service.js (DRY)
   bot.command('statistik', async (ctx) => {
     const chatId = ctx.chat?.id;
 
@@ -109,7 +102,6 @@ function registerBotCommands(bot) {
     }
   });
 
-  // Command /kategori - mengambil rekap buku per kategori dari library.service.js (DRY)
   bot.command('kategori', async (ctx) => {
     const chatId = ctx.chat?.id;
 
@@ -130,7 +122,6 @@ function registerBotCommands(bot) {
     }
   });
 
-  // Command /cari <kata kunci> - mencari status & lokasi rak buku dari library.service.js (DRY)
   bot.command('cari', async (ctx) => {
     const chatId = ctx.chat?.id;
 
@@ -160,13 +151,11 @@ function registerBotCommands(bot) {
     }
   });
 
-  // Error boundary untuk handler agar error pada 1 update tidak menghentikan polling
   bot.catch((err) => {
     console.error('\x1b[31m[TELEGRAM HANDLER ERROR]\x1b[0m', err?.message || err);
   });
 }
 
-// Mulai Telegram Bot dengan mekanisme Long Polling (maksimal 1 instance aktif)
 export function startTelegramBot() {
   if (isTestEnvironment()) {
     return { active: false, message: 'Dinonaktifkan pada mode test' };
@@ -185,7 +174,6 @@ export function startTelegramBot() {
     botInstance = new Bot(telegramConfig.telegramToken);
     registerBotCommands(botInstance);
 
-    // Jalankan long polling di background agar tidak memblokir server Express
     botInstance.startPolling().catch((err) => {
       console.error('\x1b[31m[TELEGRAM POLLING ERROR]\x1b[0m', err?.message || err);
     });
@@ -203,19 +191,17 @@ export function startTelegramBot() {
   }
 }
 
-// Hentikan polling bot secara bersih
 export async function stopTelegramBot() {
   if (botInstance) {
     try {
       botInstance.stop();
     } catch {
-      // Abaikan error saat shutdown
+
     }
     botInstance = null;
   }
 }
 
-// Kirim pesan notifikasi ke admin Telegram (aman / non-blocking: tidak melempar error ke proses bisnis)
 export async function sendAdminNotification(text) {
   if (isTestEnvironment()) {
     return { sent: false, reason: 'test_env' };
@@ -239,7 +225,6 @@ export async function sendAdminNotification(text) {
   }
 }
 
-// Notifikasi otomatis ketika peminjaman buku baru berhasil dibuat di aplikasi web
 export async function notifyAdminPeminjaman({
   kode,
   bookKode,
@@ -266,7 +251,6 @@ export async function notifyAdminPeminjaman({
   return sendAdminNotification(message);
 }
 
-// Notifikasi otomatis ketika peminjaman dibatalkan melalui aplikasi web
 export async function notifyAdminPembatalanPeminjaman({
   kode,
   produkId,

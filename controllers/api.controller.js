@@ -1,17 +1,15 @@
-// Controller REST API CRUD murni Sequelize ORM
 import crypto from 'crypto';
 import { Op } from 'sequelize';
 import { sequelize, Produk, Kategori, Peminjaman } from '../models/index.js';
-import { appConfig } from '../config/appConfig.js';
-import { testDbConnection } from '../config/db.js';
-import { formatTimestamp, formatUptime } from '../utils/helpers.js';
-import { ROLES } from '../config/rbac.js';
+import { appConfig } from '../config/app.config.js';
+import { testDbConnection } from '../config/db.config.js';
+import { formatTimestamp, formatUptime } from '../utils/helpers.util.js';
+import { ROLES } from '../config/rbac.config.js';
 import {
   notifyAdminPeminjaman,
   notifyAdminPembatalanPeminjaman
 } from '../services/telegram.service.js';
 
-// Menjalankan operasi multi-langkah di dalam transaksi atomik
 async function runTransaction(callback) {
   if (typeof sequelize?.transaction === 'function') {
     return sequelize.transaction(callback);
@@ -19,7 +17,6 @@ async function runTransaction(callback) {
   return callback(null);
 }
 
-// Normalisasi data produk dari ORM ke format JSON yang konsisten
 function formatProduct(item) {
   if (!item) return null;
   const raw = item.toJSON ? item.toJSON() : item;
@@ -48,7 +45,6 @@ function formatProduct(item) {
   };
 }
 
-// GET /api/status - Status server, uptime, timestamp, dan koneksi database
 export const getStatus = async (req, res) => {
   const uptimeSeconds = process.uptime();
   const dbStatus = await testDbConnection();
@@ -74,14 +70,12 @@ export const getStatus = async (req, res) => {
   });
 };
 
-// 1. GET /api/produk - Mengambil daftar seluruh produk dengan filter
 export const getProduk = async (req, res) => {
   try {
     const { search, kategori, category, status, wrap } = req.query;
     const filterCat = kategori || category;
     const whereConditions = [];
 
-    // Filter berdasarkan kategori
     if (filterCat && filterCat !== 'Semua') {
       const isNum = !isNaN(Number(filterCat)) && Number(filterCat) > 0;
       if (isNum) {
@@ -91,12 +85,10 @@ export const getProduk = async (req, res) => {
       }
     }
 
-    // Filter berdasarkan status ketersediaan
     if (status && status !== 'Semua') {
       whereConditions.push({ status });
     }
 
-    // Filter pencarian teks
     if (search && search.trim() !== '') {
       const q = `%${search.trim()}%`;
       whereConditions.push({
@@ -146,7 +138,6 @@ export const getProduk = async (req, res) => {
   }
 };
 
-// 2. GET /api/produk/:id - Mengambil detail satu data produk berdasarkan ID / Kode
 export const getProdukById = async (req, res) => {
   try {
     const { id } = req.params;
@@ -188,7 +179,6 @@ export const getProdukById = async (req, res) => {
   }
 };
 
-// 3. POST /api/produk - Menambahkan data produk baru ke database
 export const createProduk = async (req, res) => {
   try {
     const data = req.body;
@@ -206,7 +196,6 @@ export const createProduk = async (req, res) => {
     const fullProduct = await runTransaction(async (t) => {
       const txOpt = t ? { transaction: t } : {};
 
-      // Cari atau buat kategori baru jika dikirim berupa nama
       if ((!kategori_id || isNaN(kategori_id)) && (data.kategori || data.category)) {
         const catName = (data.kategori || data.category).trim();
         const [catRecord] = await Kategori.findOrCreate({
@@ -267,7 +256,6 @@ export const createProduk = async (req, res) => {
   }
 };
 
-// 4. PUT /api/produk/:id - Memperbarui data produk berdasarkan ID / Kode
 export const updateProduk = async (req, res) => {
   try {
     const { id } = req.params;
@@ -349,7 +337,6 @@ export const updateProduk = async (req, res) => {
   }
 };
 
-// 5. DELETE /api/produk/:id - Menghapus data produk berdasarkan ID / Kode
 export const deleteProduk = async (req, res) => {
   try {
     const { id } = req.params;
@@ -388,7 +375,6 @@ export const deleteProduk = async (req, res) => {
   }
 };
 
-// GET /api/kategori - Mengambil daftar seluruh kategori
 export const getKategori = async (req, res) => {
   try {
     const categories = await Kategori.findAll({
@@ -410,7 +396,6 @@ export const getKategori = async (req, res) => {
   }
 };
 
-// GET /api/peminjaman - Mengambil daftar log peminjaman aktif & riwayat
 export const getPeminjaman = async (req, res) => {
   try {
     const userFilter = req.user?.role === ROLES.MEMBER
@@ -496,7 +481,6 @@ export const getPeminjaman = async (req, res) => {
   }
 };
 
-// POST /api/peminjaman - Mencatat transaksi peminjaman baru (transaksional + row lock)
 export const createPeminjaman = async (req, res) => {
   try {
     const { bookId, startDate, endDate, peminjamNama } = req.body;
@@ -558,7 +542,6 @@ export const createPeminjaman = async (req, res) => {
 
     const { book, newLoan, finalKode } = outcome;
 
-    // Kirim notifikasi Telegram ke admin setelah transaksi DB berhasil (non-blocking error)
     await notifyAdminPeminjaman({
       kode: finalKode,
       bookKode: book.kode || `BOK-${String(book.id).padStart(3, '0')}`,
@@ -592,7 +575,6 @@ export const createPeminjaman = async (req, res) => {
   }
 };
 
-// DELETE /api/peminjaman/:id - Membatalkan peminjaman dan mengembalikan ketersediaan buku (transaksional)
 export const cancelPeminjaman = async (req, res) => {
   try {
     const { id } = req.params;
@@ -648,7 +630,6 @@ export const cancelPeminjaman = async (req, res) => {
       });
     }
 
-    // Kirim notifikasi Telegram ke admin setelah pembatalan berhasil di DB (non-blocking error)
     await notifyAdminPembatalanPeminjaman({
       kode: outcome.loan?.kode || id,
       produkId: outcome.loan?.produk_id,
@@ -669,7 +650,6 @@ export const cancelPeminjaman = async (req, res) => {
   }
 };
 
-// Alias kompatibilitas
 export const getBooks = getProduk;
 export const createBook = createProduk;
 export const updateBook = updateProduk;

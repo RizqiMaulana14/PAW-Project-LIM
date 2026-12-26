@@ -1,4 +1,3 @@
-// Controller untuk menangani endpoint AI Assistant Chat
 import { generateChatResponse } from '../services/gemini.service.js';
 
 function classifyAiError(err) {
@@ -60,7 +59,6 @@ export async function postChatMessage(req, res) {
   try {
     const { message } = req.body;
 
-    // Memproses pesan melalui Gemini service dengan context perpustakaan
     const reply = await generateChatResponse(message);
     const latencyMs = Date.now() - startTime;
 
@@ -79,7 +77,6 @@ export async function postChatMessage(req, res) {
     const latencyMs = Date.now() - startTime;
     const { statusCode, userMessage } = classifyAiError(err);
 
-    // Log detail error hanya di sisi server (tidak membocorkan detail/API key ke pengguna)
     console.error(`\x1b[31m[CHAT ERROR]\x1b[0m status=${statusCode} latency=${latencyMs}ms detail=${err?.message || 'Unknown error'}`);
 
     return res.status(statusCode).json({

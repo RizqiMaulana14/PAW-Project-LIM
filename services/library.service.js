@@ -1,8 +1,6 @@
-// Shared service query perpustakaan (prinsip DRY untuk Web, API, dan Bot Telegram)
 import { Op } from 'sequelize';
 import { Produk, Peminjaman, Kategori } from '../models/index.js';
 
-// Hitung ringkasan statistik global perpustakaan
 export async function getLibraryStatistics() {
   const [totalBooks, availableBooks, borrowedBooks, totalCategories, activeLoans] = await Promise.all([
     Produk.count(),
@@ -25,7 +23,6 @@ export async function getLibraryStatistics() {
   };
 }
 
-// Hitung jumlah produk per kategori (hanya kategori yang memiliki buku)
 export async function getLibraryTotalPerCategory() {
   const categories = await Kategori.findAll({
     attributes: ['id', 'nama'],
@@ -54,7 +51,6 @@ export async function getLibraryTotalPerCategory() {
   });
 }
 
-// Cari status & lokasi rak buku berdasarkan kata kunci (judul, penulis, kode, atau kategori)
 export async function searchBookLibraryStatus(keyword, limit = 10) {
   const q = typeof keyword === 'string' ? keyword.trim() : '';
   if (!q) return [];

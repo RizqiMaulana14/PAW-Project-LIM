@@ -1,11 +1,9 @@
-// Controller autentikasi login, logout, dan profil pengguna
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { User } from '../models/index.js';
-import { authConfig } from '../config/auth.js';
-import { ROLES, getRolePermissions } from '../config/rbac.js';
+import { authConfig } from '../config/auth.config.js';
+import { ROLES, getRolePermissions } from '../config/rbac.config.js';
 
-// POST /api/auth/login
 export const login = async (req, res) => {
   try {
     const email = req.body.email.trim().toLowerCase();
@@ -68,7 +66,6 @@ export const login = async (req, res) => {
   }
 };
 
-// POST /api/auth/logout
 export const logout = (req, res) => {
   res.clearCookie(authConfig.cookieName);
   return res.status(200).json({
@@ -77,7 +74,6 @@ export const logout = (req, res) => {
   });
 };
 
-// GET /api/auth/me
 export const getMe = (req, res) => {
   return res.status(200).json({
     success: true,

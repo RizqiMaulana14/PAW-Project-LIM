@@ -1,4 +1,3 @@
-// Re-ekspor fungsi controller produk untuk alias rute buku
 export {
   getProduk as getBooks,
   getProdukById as getBookById,
@@ -9,4 +8,4 @@ export {
   getPeminjaman,
   createPeminjaman,
   cancelPeminjaman
-} from './apiControllers.js';
+} from './api.controller.js';

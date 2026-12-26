@@ -1,9 +1,9 @@
-// Rute manajemen member khusus pustakawan (RBAC)
 import express from 'express';
-import { getMembers, createMember, deleteMember } from '../controllers/memberController.js';
-import { requireAuth, authorize } from '../middlewares/auth.js';
-import { PERMISSIONS } from '../config/rbac.js';
-import { validate, createMemberSchema, memberIdParamSchema } from '../middlewares/validate.js';
+import { getMembers, createMember, deleteMember } from '../controllers/member.controller.js';
+import { requireAuth, authorize } from '../middlewares/auth.middleware.js';
+import { PERMISSIONS } from '../config/rbac.config.js';
+import { validate } from '../middlewares/validate.middleware.js';
+import { createMemberSchema, memberIdParamSchema } from '../validators/member.validator.js';
 
 const router = express.Router();
 

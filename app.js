@@ -1,26 +1,23 @@
-// Entry point utama aplikasi LIM (Express, EJS, PostgreSQL Sequelize ORM, dan JOI)
 import express from 'express';
 import path from 'path';
 import cookieParser from 'cookie-parser';
-import { appConfig } from './config/appConfig.js';
-import { testDbConnection } from './config/db.js';
+import { appConfig } from './config/app.config.js';
+import { testDbConnection } from './config/db.config.js';
 import { syncDatabase } from './models/index.js';
-import logger from './middlewares/logger.js';
-import { extractUser } from './middlewares/auth.js';
-import apiRoutes from './routes/apiRoutes.js';
-import webRoutes from './routes/webRoutes.js';
+import logger from './middlewares/logger.middleware.js';
+import { extractUser } from './middlewares/auth.middleware.js';
+import apiRoutes from './routes/api.routes.js';
+import webRoutes from './routes/web.routes.js';
 import chatRoutes from './routes/chat.routes.js';
-import authRoutes from './routes/authRoutes.js';
-import memberRoutes from './routes/memberRoutes.js';
+import authRoutes from './routes/auth.routes.js';
+import memberRoutes from './routes/member.routes.js';
 import { startTelegramBot } from './services/telegram.service.js';
 
 const __dirname = import.meta.dirname;
 
-// Inisialisasi Express App
 const app = express();
 app.disable('x-powered-by');
 
-// Header keamanan HTTP (Content Security Policy & proteksi dasar)
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
@@ -32,32 +29,25 @@ app.use((req, res, next) => {
   next();
 });
 
-// Pasang middleware logger untuk mencatat request HTTP
 app.use(logger);
 
-// Parser request body JSON, URL-encoded, dan Cookie
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
-// Ekstrak user dari JWT HttpOnly cookie untuk semua request
 app.use(extractUser);
 
-// Konfigurasi template engine EJS
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
-// Serving static files (CSS, JS, Assets)
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Mounting rute web dan REST API
 app.use('/', webRoutes);
 app.use(appConfig.apiPrefix || '/api', authRoutes);
 app.use(appConfig.apiPrefix || '/api', memberRoutes);
 app.use(appConfig.apiPrefix || '/api', apiRoutes);
 app.use(appConfig.apiPrefix || '/api', chatRoutes);
 
-// Handler 404 Not Found
 app.use((req, res) => {
   if (req.originalUrl.startsWith('/api')) {
     return res.status(404).json({
@@ -71,7 +61,6 @@ app.use((req, res) => {
   res.status(404).redirect(req.user.role === 'pustakawan' ? '/admin' : '/katalog');
 });
 
-// Global error handler
 app.use((err, req, res, next) => {
   console.error('\x1b[31m[ERROR]\x1b[0m Terjadi kesalahan pada server:', err.message);
 
@@ -87,7 +76,6 @@ app.use((err, req, res, next) => {
   res.status(500).send('Terjadi kesalahan internal pada server.');
 });
 
-// Jalankan server Express (kecuali saat dijalankan di environment test)
 const PORT = appConfig.port;
 if (process.env.NODE_ENV !== 'test' && !process.env.VITEST) {
   app.listen(PORT, async () => {

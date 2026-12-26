@@ -1,11 +1,9 @@
-// Controller manajemen member oleh pustakawan
 import crypto from 'crypto';
 import bcrypt from 'bcrypt';
 import { sequelize, User } from '../models/index.js';
-import { authConfig } from '../config/auth.js';
-import { ROLES } from '../config/rbac.js';
+import { authConfig } from '../config/auth.config.js';
+import { ROLES } from '../config/rbac.config.js';
 
-// GET /api/members - Daftar semua member
 export const getMembers = async (req, res) => {
   try {
     const members = await User.findAll({
@@ -27,7 +25,6 @@ export const getMembers = async (req, res) => {
   }
 };
 
-// POST /api/members - Pustakawan mendaftarkan member baru
 export const createMember = async (req, res) => {
   try {
     const nama = req.body.nama.trim();
@@ -78,7 +75,6 @@ export const createMember = async (req, res) => {
   }
 };
 
-// DELETE /api/members/:id - Hapus akun member
 export const deleteMember = async (req, res) => {
   try {
     const member = await User.findOne({
