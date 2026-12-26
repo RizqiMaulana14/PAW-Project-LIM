@@ -1,5 +1,4 @@
-// Middleware logger untuk mencatat request HTTP (method, path, status, latency)
-import { formatTimestamp, getStatusColor } from '../utils/helpers.js';
+import { formatTimestamp, getStatusColor } from '../utils/helpers.util.js';
 
 const logger = (req, res, next) => {
   const method = req.method;
@@ -7,7 +6,6 @@ const logger = (req, res, next) => {
   const startTime = Date.now();
   const timestamp = formatTimestamp();
 
-  // Catat respon saat event finish dipicu
   res.on('finish', () => {
     const statusCode = res.statusCode;
     const duration = Date.now() - startTime;

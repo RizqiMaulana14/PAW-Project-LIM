@@ -1,14 +1,6 @@
-// Middleware validasi request menggunakan library JOI dan sanitasi input server-side
 import Joi from 'joi';
-import { sanitizeObject } from '../utils/helpers.js';
+import { MAX_PG_INT, idParamAlternatives } from './common.validator.js';
 
-const MAX_PG_INT = 2147483647;
-const idParamAlternatives = Joi.alternatives().try(
-  Joi.number().integer().positive().max(MAX_PG_INT),
-  Joi.string().trim().min(1).max(50).pattern(/^(?!-?\d+$).+$/)
-);
-
-// Skema validasi tambah produk (POST /api/produk)
 export const createProductSchema = Joi.object({
   nama: Joi.string().trim().min(1).max(255).messages({
     'string.base': 'Nama/Judul buku harus berupa teks.',
@@ -66,7 +58,6 @@ export const createProductSchema = Joi.object({
     'object.missing': 'Field judul (nama) dan penulis (penulis) wajib diisi.'
   });
 
-// Skema validasi update produk (PUT /api/produk/:id)
 export const updateProductSchema = Joi.object({
   nama: Joi.string().trim().min(1).max(255).optional().messages({
     'string.base': 'Nama/Judul buku harus berupa teks.',
@@ -109,7 +100,6 @@ export const updateProductSchema = Joi.object({
     'object.min': 'Setidaknya satu field harus dikirim untuk diperbarui.'
   });
 
-// Skema validasi parameter ID/Kode produk (:id)
 export const productIdParamSchema = Joi.object({
   id: idParamAlternatives.required().messages({
     'alternatives.types': 'Parameter ID/Kode produk harus berupa angka bulat positif (maks. 2147483647) atau string kode yang valid.',
@@ -118,110 +108,8 @@ export const productIdParamSchema = Joi.object({
   })
 });
 
-// Skema validasi tambah transaksi peminjaman (POST /api/peminjaman)
-export const createLoanSchema = Joi.object({
-  bookId: idParamAlternatives.required().messages({
-    'any.required': 'Parameter bookId wajib diisi.',
-    'alternatives.types': 'bookId harus berupa angka ID atau string kode buku.',
-    'alternatives.match': 'bookId tidak valid atau melebihi batas.'
-  }),
-  peminjamNama: Joi.string().trim().max(150).optional().allow('', null).messages({
-    'string.base': 'Nama peminjam harus berupa teks.',
-    'string.max': 'Nama peminjam maksimal 150 karakter.'
-  }),
-  startDate: Joi.string().trim().max(100).optional().allow('', null),
-  endDate: Joi.string().trim().max(100).optional().allow('', null)
-});
-
-// Skema validasi parameter ID peminjaman (:id)
-export const loanIdParamSchema = Joi.object({
-  id: idParamAlternatives.required().messages({
-    'any.required': 'Parameter ID peminjaman wajib disertakan.',
-    'alternatives.types': 'ID peminjaman harus berupa angka ID atau string kode.',
-    'alternatives.match': 'ID peminjaman tidak valid atau melebihi batas.'
-  })
-});
-
-// Skema validasi login (POST /api/auth/login)
-export const loginSchema = Joi.object({
-  email: Joi.string().trim().email().required().messages({
-    'string.email': 'Format email tidak valid.',
-    'string.empty': 'Email wajib diisi.',
-    'any.required': 'Email wajib diisi.'
-  }),
-  password: Joi.string().min(1).required().messages({
-    'string.empty': 'Password wajib diisi.',
-    'any.required': 'Password wajib diisi.'
-  })
-});
-
-// Skema validasi registrasi member oleh pustakawan (POST /api/members)
-export const createMemberSchema = Joi.object({
-  nama: Joi.string().trim().min(2).max(150).required().messages({
-    'string.empty': 'Nama lengkap wajib diisi.',
-    'string.min': 'Nama lengkap minimal 2 karakter.',
-    'string.max': 'Nama lengkap maksimal 150 karakter.',
-    'any.required': 'Nama lengkap wajib diisi.'
-  }),
-  email: Joi.string().trim().email().max(150).required().messages({
-    'string.email': 'Format email tidak valid.',
-    'string.empty': 'Email wajib diisi.',
-    'any.required': 'Email wajib diisi.'
-  }),
-  password: Joi.string().min(6).max(100).required().messages({
-    'string.empty': 'Password wajib diisi.',
-    'string.min': 'Password minimal 6 karakter.',
-    'string.max': 'Password maksimal 100 karakter.',
-    'any.required': 'Password wajib diisi.'
-  })
-});
-
-// Skema validasi parameter ID member (:id)
-export const memberIdParamSchema = Joi.object({
-  id: Joi.number().integer().positive().max(MAX_PG_INT).required().messages({
-    'number.base': 'ID member harus berupa angka bulat positif.',
-    'number.positive': 'ID member harus berupa angka positif.',
-    'number.max': 'ID member melebihi batas maksimum.',
-    'any.required': 'ID member wajib disertakan.'
-  })
-});
-
-// Helper middleware sanitasi & validasi otomatis JOI
-export const validate = (schema, source = 'body') => {
-  return (req, res, next) => {
-    const dataToValidate = sanitizeObject(req[source]);
-    const { error, value } = schema.validate(dataToValidate, {
-      abortEarly: false,
-      stripUnknown: false
-    });
-
-    if (error) {
-      const errorDetails = error.details.map((err) => ({
-        field: err.path.join('.'),
-        message: err.message
-      }));
-
-      return res.status(400).json({
-        status: 'error',
-        code: 400,
-        message: `Validasi gagal: ${error.details[0].message}`,
-        errors: errorDetails
-      });
-    }
-
-    req[source] = value;
-    next();
-  };
-};
-
 export default {
   createProductSchema,
   updateProductSchema,
-  productIdParamSchema,
-  createLoanSchema,
-  loanIdParamSchema,
-  loginSchema,
-  createMemberSchema,
-  memberIdParamSchema,
-  validate
+  productIdParamSchema
 };

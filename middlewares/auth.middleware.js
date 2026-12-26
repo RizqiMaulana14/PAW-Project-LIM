@@ -1,9 +1,7 @@
-// Middleware autentikasi JWT (HttpOnly Cookie) dan otorisasi RBAC
 import jwt from 'jsonwebtoken';
-import { authConfig } from '../config/auth.js';
-import { ROLES, hasPermission, getRolePermissions } from '../config/rbac.js';
+import { authConfig } from '../config/auth.config.js';
+import { ROLES, hasPermission, getRolePermissions } from '../config/rbac.config.js';
 
-// Ekstrak user dari HttpOnly cookie atau header Authorization
 export function extractUser(req, res, next) {
   const cookieToken = req.cookies?.[authConfig.cookieName];
   const authHeader = req.headers.authorization;
@@ -32,7 +30,6 @@ export function extractUser(req, res, next) {
   next();
 }
 
-// Wajib login untuk mengakses halaman atau API
 export function requireAuth(req, res, next) {
   if (!req.user) {
     if (req.originalUrl.startsWith('/api')) {
@@ -48,7 +45,6 @@ export function requireAuth(req, res, next) {
   next();
 }
 
-// Otorisasi berdasarkan permission RBAC
 export function authorize(...requiredPermissions) {
   return (req, res, next) => {
     if (!req.user) {
