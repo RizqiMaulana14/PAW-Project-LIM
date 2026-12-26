@@ -1,11 +1,26 @@
 import { describe, expect, it, vi } from 'vitest';
-import { postChatMessage } from '../../../controllers/chat.controller.js';
+import { postChatMessage } from '../../../controllers/api.controller.js';
 import { generateChatResponse } from '../../../services/gemini.service.js';
 import { pertanyaan } from '../../fixtures/katalog.fixture.js';
 
-vi.mock('../../../services/gemini.service.js', () => ({
-  generateChatResponse: vi.fn()
+vi.mock('../../../models/index.js', () => ({
+  sequelize: {},
+  Produk: {},
+  Kategori: {},
+  Peminjaman: {}
 }));
+vi.mock('../../../config/db.config.js', () => ({ testDbConnection: vi.fn() }));
+vi.mock('../../../services/telegram.service.js', () => ({
+  notifyAdminPeminjaman: vi.fn(),
+  notifyAdminPembatalanPeminjaman: vi.fn()
+}));
+vi.mock('../../../services/gemini.service.js', async () => {
+  const actual = await vi.importActual('../../../services/gemini.service.js');
+  return {
+    ...actual,
+    generateChatResponse: vi.fn()
+  };
+});
 
 function createMockRes() {
   const res = {};

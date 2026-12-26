@@ -11,8 +11,15 @@ import { Produk } from '../../models/index.js';
 import { buku, pertanyaan } from '../fixtures/katalog.fixture.js';
 
 vi.mock('../../models/index.js', () => ({
+  sequelize: {},
   Produk: { findAll: vi.fn() },
-  Kategori: {}
+  Kategori: {},
+  Peminjaman: {}
+}));
+vi.mock('../../config/db.config.js', () => ({ testDbConnection: vi.fn() }));
+vi.mock('../../services/telegram.service.js', () => ({
+  notifyAdminPeminjaman: vi.fn(),
+  notifyAdminPembatalanPeminjaman: vi.fn()
 }));
 vi.mock('../../config/gemini.config.js', () => ({
   genAI: { getGenerativeModel: vi.fn() },

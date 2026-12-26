@@ -9,6 +9,10 @@ import {
   notifyAdminPeminjaman,
   notifyAdminPembatalanPeminjaman
 } from '../services/telegram.service.js';
+import {
+  generateChatResponse,
+  classifyAiError
+} from '../services/gemini.service.js';
 
 async function runTransaction(callback) {
   if (typeof sequelize?.transaction === 'function') {
@@ -650,6 +654,39 @@ export const cancelPeminjaman = async (req, res) => {
   }
 };
 
+export const postChatMessage = async (req, res) => {
+  const startTime = Date.now();
+
+  try {
+    const { message } = req.body;
+
+    const reply = await generateChatResponse(message);
+    const latencyMs = Date.now() - startTime;
+
+    console.info(`\x1b[36m[CHAT OK]\x1b[0m latency=${latencyMs}ms`);
+    if (typeof res.set === 'function') {
+      res.set('X-AI-Latency-Ms', String(latencyMs));
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        reply
+      }
+    });
+  } catch (err) {
+    const latencyMs = Date.now() - startTime;
+    const { statusCode, userMessage } = classifyAiError(err);
+
+    console.error(`\x1b[31m[CHAT ERROR]\x1b[0m status=${statusCode} latency=${latencyMs}ms detail=${err?.message || 'Unknown error'}`);
+
+    return res.status(statusCode).json({
+      success: false,
+      message: userMessage
+    });
+  }
+};
+
 export const getBooks = getProduk;
 export const createBook = createProduk;
 export const updateBook = updateProduk;
@@ -666,6 +703,7 @@ export default {
   getPeminjaman,
   createPeminjaman,
   cancelPeminjaman,
+  postChatMessage,
   getBooks,
   createBook,
   updateBook,
