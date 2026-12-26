@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { postChatMessage } from '../../../controllers/chat.controller.js';
 import { generateChatResponse } from '../../../services/gemini.service.js';
-import { pertanyaan } from '../../fixtures/katalog.js';
+import { pertanyaan } from '../../fixtures/katalog.fixture.js';
 
 vi.mock('../../../services/gemini.service.js', () => ({
   generateChatResponse: vi.fn()

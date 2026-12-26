@@ -1,15 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import * as geminiConfig from '../../../config/gemini.js';
+import * as geminiConfig from '../../../config/gemini.config.js';
 import { Produk } from '../../../models/index.js';
 import { generateChatResponse } from '../../../services/gemini.service.js';
-import { buku, bukuDipinjam, pertanyaan } from '../../fixtures/katalog.js';
+import { buku, bukuDipinjam, pertanyaan } from '../../fixtures/katalog.fixture.js';
 
 vi.mock('../../../models/index.js', () => ({
   Produk: { findAll: vi.fn() },
   Kategori: {}
 }));
 
-vi.mock('../../../config/gemini.js', () => ({
+vi.mock('../../../config/gemini.config.js', () => ({
   genAI: { getGenerativeModel: vi.fn() },
   GEMINI_MODEL: 'gemini-test'
 }));

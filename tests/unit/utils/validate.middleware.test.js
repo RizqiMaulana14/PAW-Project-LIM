@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
+import { validate } from '../../../middlewares/validate.middleware.js';
+import { validateChatInput } from '../../../middlewares/validate-chat.middleware.js';
+import { createLoanSchema } from '../../../validators/loan.validator.js';
+import { createMemberSchema } from '../../../validators/member.validator.js';
 import {
-  createLoanSchema,
-  createMemberSchema,
   createProductSchema,
   productIdParamSchema,
-  updateProductSchema,
-  validate
-} from '../../../middlewares/validate.js';
-import { validateChatInput } from '../../../middlewares/validateChatInput.js';
+  updateProductSchema
+} from '../../../validators/product.validator.js';
 
 function createMockRes() {
   const res = {};

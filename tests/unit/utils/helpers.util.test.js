@@ -6,8 +6,8 @@ import {
   getStatusColor,
   sanitizeObject,
   sanitizeText
-} from '../../../utils/helpers.js';
-import { buku } from '../../fixtures/katalog.js';
+} from '../../../utils/helpers.util.js';
+import { buku } from '../../fixtures/katalog.fixture.js';
 
 describe('Pencarian katalog (filterItems)', () => {
   const katalog = [buku, { nama: 'Pulang', penulis: 'Tere Liye' }];

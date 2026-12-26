@@ -2,20 +2,19 @@ import express from 'express';
 import jwt from 'jsonwebtoken';
 import request from 'supertest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { authConfig } from '../../config/auth.js';
-import { ROLES } from '../../config/rbac.js';
-import { extractUser } from '../../middlewares/auth.js';
+import { authConfig } from '../../config/auth.config.js';
+import { ROLES } from '../../config/rbac.config.js';
+import { extractUser } from '../../middlewares/auth.middleware.js';
 import chatRoutes from '../../routes/chat.routes.js';
-import { genAI } from '../../config/gemini.js';
+import { genAI } from '../../config/gemini.config.js';
 import { Produk } from '../../models/index.js';
-import { buku, pertanyaan } from '../fixtures/katalog.js';
+import { buku, pertanyaan } from '../fixtures/katalog.fixture.js';
 
-// Ganti akses PostgreSQL dan SDK Google. Route, auth, Joi, controller, dan service tetap dijalankan.
 vi.mock('../../models/index.js', () => ({
   Produk: { findAll: vi.fn() },
   Kategori: {}
 }));
-vi.mock('../../config/gemini.js', () => ({
+vi.mock('../../config/gemini.config.js', () => ({
   genAI: { getGenerativeModel: vi.fn() },
   GEMINI_MODEL: 'model-test'
 }));

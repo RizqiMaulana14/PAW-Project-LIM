@@ -2,13 +2,13 @@ import express from 'express';
 import jwt from 'jsonwebtoken';
 import request from 'supertest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { authConfig } from '../../config/auth.js';
-import { testDbConnection } from '../../config/db.js';
-import { ROLES } from '../../config/rbac.js';
-import { extractUser } from '../../middlewares/auth.js';
+import { authConfig } from '../../config/auth.config.js';
+import { testDbConnection } from '../../config/db.config.js';
+import { ROLES } from '../../config/rbac.config.js';
+import { extractUser } from '../../middlewares/auth.middleware.js';
 import { Kategori, Produk } from '../../models/index.js';
-import apiRoutes from '../../routes/apiRoutes.js';
-import { buku, katalogList, kategoriList } from '../fixtures/katalog.js';
+import apiRoutes from '../../routes/api.routes.js';
+import { buku, katalogList, kategoriList } from '../fixtures/katalog.fixture.js';
 
 vi.mock('../../models/index.js', () => ({
   sequelize: {
@@ -27,7 +27,7 @@ vi.mock('../../models/index.js', () => ({
   },
   Peminjaman: {}
 }));
-vi.mock('../../config/db.js', () => ({ testDbConnection: vi.fn() }));
+vi.mock('../../config/db.config.js', () => ({ testDbConnection: vi.fn() }));
 
 const app = express();
 app.use(express.json());

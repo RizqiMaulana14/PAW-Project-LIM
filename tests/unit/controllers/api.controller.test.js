@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { testDbConnection } from '../../../config/db.js';
+import { testDbConnection } from '../../../config/db.config.js';
 import {
   cancelPeminjaman,
   createPeminjaman,
@@ -11,9 +11,9 @@ import {
   getProdukById,
   getStatus,
   updateProduk
-} from '../../../controllers/apiControllers.js';
+} from '../../../controllers/api.controller.js';
 import { Kategori, Peminjaman, Produk } from '../../../models/index.js';
-import { buku, bukuDipinjam, kategoriList, loanActive, loanHistory } from '../../fixtures/katalog.js';
+import { buku, bukuDipinjam, kategoriList, loanActive, loanHistory } from '../../fixtures/katalog.fixture.js';
 
 vi.mock('../../../models/index.js', () => ({
   sequelize: {
@@ -40,7 +40,7 @@ vi.mock('../../../models/index.js', () => ({
   }
 }));
 
-vi.mock('../../../config/db.js', () => ({
+vi.mock('../../../config/db.config.js', () => ({
   testDbConnection: vi.fn()
 }));
 

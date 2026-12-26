@@ -2,11 +2,11 @@ import jwt from 'jsonwebtoken';
 import request from 'supertest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import app from '../../app.js';
-import { authConfig } from '../../config/auth.js';
-import { testDbConnection } from '../../config/db.js';
-import { ROLES } from '../../config/rbac.js';
+import { authConfig } from '../../config/auth.config.js';
+import { testDbConnection } from '../../config/db.config.js';
+import { ROLES } from '../../config/rbac.config.js';
 import { Kategori, Peminjaman, Produk } from '../../models/index.js';
-import { buku, katalogList, kategoriList, loanActive, loanHistory } from '../fixtures/katalog.js';
+import { buku, katalogList, kategoriList, loanActive, loanHistory } from '../fixtures/katalog.fixture.js';
 
 vi.mock('../../models/index.js', () => ({
   Produk: {
@@ -26,12 +26,12 @@ vi.mock('../../models/index.js', () => ({
   syncDatabase: vi.fn()
 }));
 
-vi.mock('../../config/db.js', () => ({
+vi.mock('../../config/db.config.js', () => ({
   sequelize: {},
   testDbConnection: vi.fn()
 }));
 
-vi.mock('../../config/gemini.js', () => ({
+vi.mock('../../config/gemini.config.js', () => ({
   genAI: null,
   GEMINI_MODEL: 'gemini-test'
 }));

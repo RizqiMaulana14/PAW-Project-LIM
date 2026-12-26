@@ -1,6 +1,6 @@
 import { EventEmitter } from 'events';
 import { describe, expect, it, vi } from 'vitest';
-import logger from '../../../middlewares/logger.js';
+import logger from '../../../middlewares/logger.middleware.js';
 
 describe('Middleware logger HTTP', () => {
   it('memanggil next() dan mencatat method, path, serta status saat response selesai', () => {
