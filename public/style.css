@@ -4,7 +4,6 @@ html, body {
   position: relative;
 }
 
-/* Skip link untuk navigasi keyboard */
 .skip-link {
   position: fixed;
   top: -100%;
@@ -26,7 +25,6 @@ html, body {
   outline-offset: 2px;
 }
 
-/* Focus ring jelas untuk navigasi keyboard (WCAG 2.4.7 & 2.4.11) */
 :focus-visible {
   outline: 2px solid #0f172a;
   outline-offset: 2px;
@@ -42,7 +40,6 @@ html, body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -61,7 +58,6 @@ html, body {
   background: #334155;
 }
 
-/* Line Clamp Utilitas Fallback */
 .line-clamp-2 {
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -76,7 +72,6 @@ html, body {
   overflow: hidden;
 }
 
-/* Animasi & Efek Kartu */
 .book-card {
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
@@ -85,7 +80,6 @@ html, body {
   transform: translateY(-3px);
 }
 
-/* Hormati preferensi pengurangan gerak (prefers-reduced-motion) */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

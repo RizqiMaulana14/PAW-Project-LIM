@@ -6,13 +6,11 @@
 <body class="bg-[#f8f9fa] text-slate-800 font-sans antialiased selection:bg-slate-900 selection:text-white min-h-screen w-full overflow-x-hidden">
 
   <div class="flex flex-col md:flex-row min-h-screen w-full max-w-full overflow-x-hidden">
-    <!-- Sidebar Navigasi -->
+
     <%- include('partials/sidebar') %>
 
-    <!-- Konten Utama: Panel Pengelola / Admin -->
     <main id="main-content" class="flex-1 min-w-0 p-6 sm:p-10 lg:p-12 max-w-7xl mx-auto space-y-8">
-      
-      <!-- Header Halaman Admin -->
+
       <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div class="space-y-1">
           <div class="flex items-center space-x-2">
@@ -28,11 +26,10 @@
           </p>
         </div>
 
-        <!-- Tombol Aksi Header -->
         <div class="flex items-center space-x-2.5 shrink-0">
-          <button 
+          <button
             type="button"
-            onclick="openAddModalAdmin()" 
+            onclick="openAddModalAdmin()"
             class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-md shadow-slate-900/10 transition-colors flex items-center space-x-2"
           >
             <i class="fa-solid fa-plus text-xs text-amber-300" aria-hidden="true"></i>
@@ -41,17 +38,15 @@
         </div>
       </header>
 
-      <!-- DATA UTAMA: TABEL PRODUK & MANAJEMEN BUKU -->
       <section class="space-y-4">
-        
-        <!-- Filter & Search Bar -->
+
         <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
           <div class="relative flex-grow max-w-md">
             <label for="adminSearchInput" class="sr-only">Cari buku berdasarkan judul, penulis, kode, atau rak</label>
-            <input 
-              type="search" 
-              id="adminSearchInput" 
-              placeholder="Cari judul, penulis, kode, atau rak…" 
+            <input
+              type="search"
+              id="adminSearchInput"
+              placeholder="Cari judul, penulis, kode, atau rak…"
               autocomplete="off"
               class="w-full pl-10 pr-24 py-2.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-900 shadow-sm transition-colors"
             >
@@ -62,10 +57,10 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <!-- Filter Kategori -->
+
             <label for="adminFilterCategory" class="sr-only">Filter kategori</label>
-            <select 
-              id="adminFilterCategory" 
+            <select
+              id="adminFilterCategory"
               onchange="filterAdminTable()"
               class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-slate-900 shadow-sm"
             >
@@ -74,10 +69,9 @@
               <% }); %>
             </select>
 
-            <!-- Filter Status -->
             <label for="adminFilterStatus" class="sr-only">Filter status ketersediaan</label>
-            <select 
-              id="adminFilterStatus" 
+            <select
+              id="adminFilterStatus"
               onchange="filterAdminTable()"
               class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-slate-900 shadow-sm"
             >
@@ -88,7 +82,6 @@
           </div>
         </div>
 
-        <!-- Tabel Koleksi Produk Database PostgreSQL -->
         <div class="bg-white border border-slate-200/90 rounded-2xl shadow-sm overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs text-slate-700">
@@ -107,8 +100,7 @@
                 <% if (books && books.length > 0) { %>
                   <% books.forEach(book => { %>
                     <tr class="hover:bg-slate-50/70 transition-colors admin-row" id="row-<%= book.id %>" data-id="<%= book.id %>" data-title="<%= (book.nama || '').toLowerCase() %>" data-author="<%= (book.penulis || '').toLowerCase() %>" data-category="<%= book.kategori %>" data-status="<%= book.status %>" data-code="<%= (book.kode || '').toLowerCase() %>">
-                      
-                      <!-- Kode Buku -->
+
                       <td class="px-5 py-3.5 font-mono whitespace-nowrap w-44 min-w-[150px]">
                         <span class="inline-flex items-center px-3 py-1.5 rounded-xl bg-slate-100/90 text-slate-900 font-bold text-xs tracking-wider border border-slate-200/90 shadow-xs">
                           <i class="fa-solid fa-barcode text-[11px] text-slate-400 mr-2"></i>
@@ -116,7 +108,6 @@
                         </span>
                       </td>
 
-                      <!-- Judul & Penulis -->
                       <td class="px-4 py-3.5 max-w-xs">
                         <div class="font-bold text-slate-900 truncate" title="<%= book.nama %>">
                           <%= book.nama %>
@@ -126,14 +117,12 @@
                         </div>
                       </td>
 
-                      <!-- Kategori -->
                       <td class="px-4 py-3.5">
                         <span class="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
                           <%= book.kategori || 'Umum' %>
                         </span>
                       </td>
 
-                      <!-- Status -->
                       <td class="px-4 py-3.5">
                         <% if (book.status === 'Tersedia') { %>
                           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -148,23 +137,20 @@
                         <% } %>
                       </td>
 
-                      <!-- Lokasi Rak -->
                       <td class="px-4 py-3.5 font-mono text-[11px] text-slate-500">
                         <%= book.lokasi_rak || book.lokasiRak || 'Rak Umum' %>
                       </td>
 
-                      <!-- Tahun Terbit -->
                       <td class="px-4 py-3.5 text-center font-mono text-slate-700">
                         <%= book.tahun || 2024 %>
                       </td>
 
-                      <!-- Aksi Tombol CRUD -->
                       <td class="px-4 py-3.5 text-right whitespace-nowrap">
                         <div class="inline-flex items-center space-x-1.5">
-                          <!-- Detail Produk -->
-                          <button 
+
+                          <button
                             type="button"
-                            onclick="openDetailAdmin('<%= book.id %>')" 
+                            onclick="openDetailAdmin('<%= book.id %>')"
                             title="Lihat Detail"
                             aria-label="Lihat detail <%= book.nama %>"
                             class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 border border-slate-200 transition-colors"
@@ -172,10 +158,9 @@
                             <i class="fa-regular fa-eye text-xs" aria-hidden="true"></i>
                           </button>
 
-                          <!-- Ubah Produk -->
-                          <button 
+                          <button
                             type="button"
-                            onclick="openEditAdmin('<%= book.id %>')" 
+                            onclick="openEditAdmin('<%= book.id %>')"
                             title="Ubah Data"
                             aria-label="Ubah data <%= book.nama %>"
                             class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-500 hover:text-amber-600 hover:bg-amber-50 border border-slate-200 transition-colors"
@@ -183,11 +168,10 @@
                             <i class="fa-regular fa-pen-to-square text-xs" aria-hidden="true"></i>
                           </button>
 
-                          <!-- Hapus Produk -->
-                          <button 
+                          <button
                             type="button"
                             data-title="<%= book.nama %>"
-                            onclick="openDeleteAdmin('<%= book.id %>', this.getAttribute('data-title'))" 
+                            onclick="openDeleteAdmin('<%= book.id %>', this.getAttribute('data-title'))"
                             title="Hapus Produk"
                             aria-label="Hapus <%= book.nama %>"
                             class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 transition-colors"
@@ -210,7 +194,6 @@
             </table>
           </div>
 
-          <!-- Footer Tabel -->
           <div class="px-4 py-3 bg-slate-50/70 border-t border-slate-200/80 flex items-center justify-between text-[11px] text-slate-500">
             <span>Menampilkan data produk yang tersimpan pada tabel <code>produk</code> PostgreSQL via Sequelize ORM.</span>
             <span class="font-mono">Total: <strong id="adminTableFooterCount" class="text-slate-800"><%= books.length %></strong> item</span>
@@ -222,7 +205,6 @@
     </main>
   </div>
 
-  <!-- MODAL 1: CREATE (TAMBAH PRODUK) -->
   <div id="modalAddAdmin" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
     <div class="bg-white border border-slate-200 rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl relative">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -243,11 +225,11 @@
       <form id="formAddAdmin" onsubmit="handleCreateAdmin(event)" class="space-y-3.5 text-xs">
         <div>
           <label class="font-semibold text-slate-700 block mb-1">Judul Buku / Nama Produk <span class="text-rose-500">*</span></label>
-          <input 
-            type="text" 
-            name="nama" 
-            required 
-            placeholder="Contoh: Arsitektur Cloud Computing Modern" 
+          <input
+            type="text"
+            name="nama"
+            required
+            placeholder="Contoh: Arsitektur Cloud Computing Modern"
             class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900 font-medium"
           >
         </div>
@@ -255,19 +237,19 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="font-semibold text-slate-700 block mb-1">Penulis / Author <span class="text-rose-500">*</span></label>
-            <input 
-              type="text" 
-              name="penulis" 
-              required 
-              placeholder="Nama penulis" 
+            <input
+              type="text"
+              name="penulis"
+              required
+              placeholder="Nama penulis"
               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900 font-medium"
             >
           </div>
 
           <div>
             <label class="font-semibold text-slate-700 block mb-1">Kategori</label>
-            <select 
-              name="kategori_id" 
+            <select
+              name="kategori_id"
               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900"
             >
               <% if (typeof rawCategories !== 'undefined' && rawCategories.length > 0) { %>
@@ -284,20 +266,20 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="font-semibold text-slate-700 block mb-1">Tahun Terbit</label>
-            <input 
-              type="number" 
-              name="tahun" 
-              value="2025" 
+            <input
+              type="number"
+              name="tahun"
+              value="2025"
               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900 font-mono"
             >
           </div>
 
           <div>
             <label class="font-semibold text-slate-700 block mb-1">Lokasi Rak</label>
-            <input 
-              type="text" 
-              name="lokasi_rak" 
-              value="Rak TI-04" 
+            <input
+              type="text"
+              name="lokasi_rak"
+              value="Rak TI-04"
               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900 font-mono"
             >
           </div>
@@ -305,25 +287,25 @@
 
         <div>
           <label class="font-semibold text-slate-700 block mb-1">Deskripsi Singkat</label>
-          <textarea 
-            name="deskripsi" 
-            rows="2" 
-            placeholder="Ringkasan atau sinopsis buku..." 
+          <textarea
+            name="deskripsi"
+            rows="2"
+            placeholder="Ringkasan atau sinopsis buku..."
             class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900 resize-none"
           ></textarea>
         </div>
 
         <div class="flex items-center justify-end space-x-2 pt-2 border-t border-slate-100">
-          <button 
-            type="button" 
-            onclick="closeAddAdmin()" 
+          <button
+            type="button"
+            onclick="closeAddAdmin()"
             class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 font-semibold transition-colors"
           >
             Batal
           </button>
-          <button 
-            type="submit" 
-            id="btnSubmitAddAdmin" 
+          <button
+            type="submit"
+            id="btnSubmitAddAdmin"
             class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold shadow-sm transition-all flex items-center space-x-1.5"
           >
             <i class="fa-solid fa-cloud-arrow-up"></i>
@@ -334,7 +316,6 @@
     </div>
   </div>
 
-  <!-- MODAL 2: READ DETAIL -->
   <div id="modalDetailAdmin" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
     <div class="bg-white border border-slate-200 rounded-3xl max-w-xl w-full p-6 space-y-4 shadow-2xl relative">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -353,7 +334,7 @@
       </div>
 
       <div class="space-y-3 text-xs" id="detailContentContainer">
-        <!-- Info Ringkas -->
+
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2">
           <div class="flex items-start justify-between">
             <div>
@@ -373,8 +354,8 @@
       </div>
 
       <div class="flex justify-end pt-2 border-t border-slate-100">
-        <button 
-          onclick="closeDetailAdmin()" 
+        <button
+          onclick="closeDetailAdmin()"
           class="px-4 py-2 rounded-xl bg-slate-900 text-white font-semibold text-xs hover:bg-slate-800 transition-colors"
         >
           Tutup Detail
@@ -383,7 +364,6 @@
     </div>
   </div>
 
-  <!-- MODAL 3: UPDATE (UBAH DATA PRODUK) -->
   <div id="modalEditAdmin" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
     <div class="bg-white border border-slate-200 rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl relative">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -406,11 +386,11 @@
 
         <div>
           <label class="font-semibold text-slate-700 block mb-1">Judul Buku / Nama Produk <span class="text-rose-500">*</span></label>
-          <input 
-            type="text" 
-            id="editAdminNama" 
-            name="nama" 
-            required 
+          <input
+            type="text"
+            id="editAdminNama"
+            name="nama"
+            required
             class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900 font-medium"
           >
         </div>
@@ -418,20 +398,20 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="font-semibold text-slate-700 block mb-1">Penulis / Author <span class="text-rose-500">*</span></label>
-            <input 
-              type="text" 
-              id="editAdminPenulis" 
-              name="penulis" 
-              required 
+            <input
+              type="text"
+              id="editAdminPenulis"
+              name="penulis"
+              required
               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900 font-medium"
             >
           </div>
 
           <div>
             <label class="font-semibold text-slate-700 block mb-1">Kategori</label>
-            <select 
-              id="editAdminKategoriId" 
-              name="kategori_id" 
+            <select
+              id="editAdminKategoriId"
+              name="kategori_id"
               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900"
             >
               <% if (typeof rawCategories !== 'undefined' && rawCategories.length > 0) { %>
@@ -446,9 +426,9 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="font-semibold text-slate-700 block mb-1">Status Ketersediaan</label>
-            <select 
-              id="editAdminStatus" 
-              name="status" 
+            <select
+              id="editAdminStatus"
+              name="status"
               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900 font-medium"
             >
               <option value="Tersedia">Tersedia</option>
@@ -458,10 +438,10 @@
 
           <div>
             <label class="font-semibold text-slate-700 block mb-1">Lokasi Rak</label>
-            <input 
-              type="text" 
-              id="editAdminLokasiRak" 
-              name="lokasi_rak" 
+            <input
+              type="text"
+              id="editAdminLokasiRak"
+              name="lokasi_rak"
               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900 font-mono"
             >
           </div>
@@ -469,35 +449,35 @@
 
         <div>
           <label class="font-semibold text-slate-700 block mb-1">Tahun Terbit</label>
-          <input 
-            type="number" 
-            id="editAdminTahun" 
-            name="tahun" 
+          <input
+            type="number"
+            id="editAdminTahun"
+            name="tahun"
             class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900 font-mono"
           >
         </div>
 
         <div>
           <label class="font-semibold text-slate-700 block mb-1">Deskripsi Singkat</label>
-          <textarea 
-            id="editAdminDeskripsi" 
-            name="deskripsi" 
-            rows="2" 
+          <textarea
+            id="editAdminDeskripsi"
+            name="deskripsi"
+            rows="2"
             class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900 resize-none"
           ></textarea>
         </div>
 
         <div class="flex items-center justify-end space-x-2 pt-2 border-t border-slate-100">
-          <button 
-            type="button" 
-            onclick="closeEditAdmin()" 
+          <button
+            type="button"
+            onclick="closeEditAdmin()"
             class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 font-semibold transition-colors"
           >
             Batal
           </button>
-          <button 
-            type="submit" 
-            id="btnSubmitEditAdmin" 
+          <button
+            type="submit"
+            id="btnSubmitEditAdmin"
             class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold shadow-sm transition-all flex items-center space-x-1.5"
           >
             <i class="fa-solid fa-check"></i>
@@ -508,7 +488,6 @@
     </div>
   </div>
 
-  <!-- MODAL 4: DELETE (HAPUS PRODUK) -->
   <div id="modalDeleteAdmin" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
     <div class="bg-white border border-slate-200 rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl relative text-center">
       <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 border border-rose-100 flex items-center justify-center text-xl mx-auto">
@@ -521,15 +500,15 @@
         Buku <strong id="deleteAdminBookTitle" class="text-slate-900 block truncate mt-0.5"></strong> akan dihapus permanen dari database.
       </p>
       <div class="flex items-center justify-center space-x-2 pt-2">
-        <button 
-          onclick="closeDeleteAdmin()" 
+        <button
+          onclick="closeDeleteAdmin()"
           class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-semibold transition-colors"
         >
           Batal
         </button>
-        <button 
-          onclick="confirmDeleteAdmin()" 
-          id="btnConfirmDeleteAdmin" 
+        <button
+          onclick="confirmDeleteAdmin()"
+          id="btnConfirmDeleteAdmin"
           class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm transition-all"
         >
           Ya, Hapus Sekarang
@@ -538,7 +517,6 @@
     </div>
   </div>
 
-  <!-- Toast Notification Pop-up -->
   <div id="toastNotificationAdmin" class="fixed bottom-6 right-6 z-50 bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-xl border border-slate-700/80 hidden flex items-center space-x-3 transition-all duration-300">
     <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-xs shrink-0">
       <i class="fa-solid fa-check"></i>
@@ -549,7 +527,6 @@
     </div>
   </div>
 
-  <!-- Script Interaksi Admin -->
   <script>
     let adminBooksData = [];
     let pendingDeleteAdminId = null;
@@ -637,7 +614,7 @@
               </span>
             </td>
             <td class="px-4 py-3.5">
-              ${isAvail 
+              ${isAvail
                 ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5 animate-pulse"></span>
                      Tersedia
@@ -656,26 +633,26 @@
             </td>
             <td class="px-4 py-3.5 text-right whitespace-nowrap">
               <div class="inline-flex items-center space-x-1.5">
-                <button 
+                <button
                   data-id="${safeId}"
-                  onclick="openDetailAdmin(this.dataset.id)" 
+                  onclick="openDetailAdmin(this.dataset.id)"
                   title="Lihat Detail"
                   class="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 border border-slate-200 transition-colors"
                 >
                   <i class="fa-regular fa-eye text-xs"></i>
                 </button>
-                <button 
+                <button
                   data-id="${safeId}"
-                  onclick="openEditAdmin(this.dataset.id)" 
+                  onclick="openEditAdmin(this.dataset.id)"
                   title="Ubah Data"
                   class="p-1.5 rounded-lg text-slate-500 hover:text-amber-600 hover:bg-amber-50 border border-slate-200 transition-colors"
                 >
                   <i class="fa-regular fa-pen-to-square text-xs"></i>
                 </button>
-                <button 
+                <button
                   data-id="${safeId}"
                   data-title="${safeTitle}"
-                  onclick="openDeleteAdmin(this.dataset.id, this.dataset.title)" 
+                  onclick="openDeleteAdmin(this.dataset.id, this.dataset.title)"
                   title="Hapus Produk"
                   class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 transition-colors"
                 >

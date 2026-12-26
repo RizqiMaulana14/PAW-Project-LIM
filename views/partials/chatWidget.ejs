@@ -1,11 +1,8 @@
-<!-- Widget Asisten Pustaka LIM -->
-
-<!-- Tombol Floating Buka Chatbot -->
 <div id="aiChatToggleWrapper" class="fixed bottom-6 right-6 z-40">
-  <button 
+  <button
     type="button"
     id="btnOpenAiChat"
-    onclick="toggleAiChat()" 
+    onclick="toggleAiChat()"
     aria-label="Buka Asisten Pustaka AI"
     aria-expanded="false"
     aria-controls="aiChatWindow"
@@ -20,15 +17,14 @@
   </button>
 </div>
 
-<!-- Modal / Drawer Jendela Percakapan AI -->
-<div 
-  id="aiChatWindow" 
+<div
+  id="aiChatWindow"
   role="dialog"
   aria-label="Asisten Pustaka AI"
   aria-hidden="true"
   class="fixed bottom-6 right-6 z-50 w-[92vw] sm:w-[400px] h-[560px] max-h-[85vh] bg-white rounded-3xl shadow-2xl border border-slate-200/90 flex flex-col overflow-hidden transition-[transform,opacity] duration-300 transform scale-95 opacity-0 pointer-events-none origin-bottom-right"
 >
-  <!-- Header Chatbot -->
+
   <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800 shrink-0">
     <div class="flex items-center space-x-3 min-w-0">
       <div class="w-9 h-9 rounded-2xl bg-gradient-to-tr from-blue-500 via-indigo-500 to-purple-500 flex items-center justify-center shadow-md shrink-0" aria-hidden="true">
@@ -44,18 +40,18 @@
     </div>
 
     <div class="flex items-center space-x-1 shrink-0">
-      <button 
+      <button
         type="button"
-        onclick="clearAiChatHistory()" 
+        onclick="clearAiChatHistory()"
         aria-label="Bersihkan percakapan"
         class="w-8 h-8 rounded-xl hover:bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center transition-colors text-xs"
         title="Bersihkan Percakapan"
       >
         <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
       </button>
-      <button 
+      <button
         type="button"
-        onclick="toggleAiChat()" 
+        onclick="toggleAiChat()"
         aria-label="Tutup jendela chat"
         class="w-8 h-8 rounded-xl hover:bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center transition-colors text-sm"
         title="Tutup Chat"
@@ -65,10 +61,8 @@
     </div>
   </div>
 
-  <!-- Area Pesan Percakapan (Scrollable) -->
   <div id="aiChatMessages" role="log" aria-live="polite" class="flex-1 p-4 overflow-y-auto overscroll-contain space-y-3.5 bg-slate-50/50 text-xs">
-    
-    <!-- Pesan Selamat Datang dari AI -->
+
     <div class="flex items-start space-x-2.5">
       <div class="w-7 h-7 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 border border-blue-100 font-bold text-xs mt-0.5">
         <i class="fa-solid fa-book-sparkles"></i>
@@ -79,22 +73,21 @@
       </div>
     </div>
 
-    <!-- Quick Prompt Pills -->
     <div class="flex flex-wrap gap-1.5 pl-9" id="aiQuickPills">
-      <button 
-        onclick="handleQuickPrompt('Buku apa saja yang sedang tersedia untuk dipinjam?')" 
+      <button
+        onclick="handleQuickPrompt('Buku apa saja yang sedang tersedia untuk dipinjam?')"
         class="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg text-[11px] text-slate-600 font-medium transition-colors text-left"
       >
         📚 Buku yang tersedia?
       </button>
-      <button 
-        onclick="handleQuickPrompt('Di mana lokasi rak buku Laut Bercerita?')" 
+      <button
+        onclick="handleQuickPrompt('Di mana lokasi rak buku Laut Bercerita?')"
         class="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg text-[11px] text-slate-600 font-medium transition-colors text-left"
       >
         📍 Lokasi rak Laut Bercerita?
       </button>
-      <button 
-        onclick="handleQuickPrompt('Berapa hari batas waktu peminjaman buku?')" 
+      <button
+        onclick="handleQuickPrompt('Berapa hari batas waktu peminjaman buku?')"
         class="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg text-[11px] text-slate-600 font-medium transition-colors text-left"
       >
         ⏱️ Aturan durasi pinjam?
@@ -103,7 +96,6 @@
 
   </div>
 
-  <!-- Indikator Loading / Mengetik -->
   <div id="aiTypingIndicator" role="status" aria-live="polite" class="px-5 py-2 bg-slate-50/80 border-t border-slate-100 hidden flex items-center space-x-2 text-[11px] text-slate-500">
     <div class="flex space-x-1" aria-hidden="true">
       <span class="w-1.5 h-1.5 bg-blue-500 rounded-full animate-bounce"></span>
@@ -113,21 +105,20 @@
     <span>Asisten AI sedang berpikir…</span>
   </div>
 
-  <!-- Input Form -->
   <div class="p-3 bg-white border-t border-slate-200/80 shrink-0">
     <form id="aiChatForm" onsubmit="handleSendAiMessage(event)" class="flex items-center space-x-2">
       <label for="aiChatInput" class="sr-only">Pertanyaan untuk Asisten Pustaka AI</label>
-      <input 
-        type="text" 
-        id="aiChatInput" 
+      <input
+        type="text"
+        id="aiChatInput"
         name="message"
         maxlength="500"
         placeholder="Tanya seputar koleksi buku…"
         class="flex-1 min-w-0 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs text-slate-800 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white transition-colors"
         autocomplete="off"
       >
-      <button 
-        type="submit" 
+      <button
+        type="submit"
         id="btnSendAiChat"
         aria-label="Kirim pesan"
         class="w-10 h-10 rounded-2xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white flex items-center justify-center transition-colors shadow-sm shrink-0"
@@ -143,7 +134,6 @@
   </div>
 </div>
 
-<!-- Logika Interaktif Client-Side Chatbot -->
 <script>
   let isAiChatOpen = false;
   let isAiResponding = false;
@@ -193,7 +183,7 @@
   function clearAiChatHistory() {
     const container = document.getElementById('aiChatMessages');
     if (!container) return;
-    
+
     // Kembalikan ke sapaan awal
     container.innerHTML = `
       <div class="flex items-start space-x-2.5">

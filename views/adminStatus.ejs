@@ -6,10 +6,9 @@
 <body class="bg-[#f8f9fa] text-slate-800 font-sans antialiased selection:bg-slate-900 selection:text-white min-h-screen w-full overflow-x-hidden">
 
   <div class="flex flex-col md:flex-row min-h-screen w-full max-w-full overflow-x-hidden">
-    <!-- Sidebar Navigasi Pustakawan -->
+
     <%- include('partials/sidebar') %>
 
-    <!-- Konten Utama: Status Sistem -->
     <main id="main-content" class="flex-1 min-w-0 p-6 sm:p-10 lg:p-12 max-w-7xl mx-auto space-y-8">
       <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div class="space-y-1">
@@ -40,9 +39,8 @@
         </button>
       </header>
 
-      <!-- 4 Grid Kartu Status -->
       <section aria-label="Ringkasan status sistem" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <!-- Card 1: Database Status -->
+
         <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm space-y-2">
           <div class="flex items-center justify-between text-xs text-slate-500">
             <span class="font-medium">Koneksi Database</span>
@@ -57,7 +55,6 @@
           </p>
         </div>
 
-        <!-- Card 2: Uptime Server -->
         <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm space-y-2">
           <div class="flex items-center justify-between text-xs text-slate-500">
             <span class="font-medium">Server Uptime</span>
@@ -71,7 +68,6 @@
           </p>
         </div>
 
-        <!-- Card 3: Timestamp Server -->
         <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm space-y-2">
           <div class="flex items-center justify-between text-xs text-slate-500">
             <span class="font-medium">Timestamp Server</span>
@@ -85,7 +81,6 @@
           </p>
         </div>
 
-        <!-- Card 4: Total Koleksi -->
         <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm space-y-2">
           <div class="flex items-center justify-between text-xs text-slate-500">
             <span class="font-medium">Total Produk Aktif</span>

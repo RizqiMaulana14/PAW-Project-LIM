@@ -1,7 +1,5 @@
-<!-- Skip link untuk navigasi keyboard -->
 <a href="#main-content" class="skip-link">Loncat ke konten utama</a>
 
-<!-- Sidebar Navigasi Pustaka -->
 <%
   const isPustakawan = typeof currentUser !== 'undefined' && currentUser && currentUser.role === 'pustakawan';
   const userName = typeof currentUser !== 'undefined' && currentUser ? currentUser.nama : 'Pengguna';
@@ -11,7 +9,7 @@
 <aside class="w-full md:w-64 bg-white border-r border-slate-200/90 flex flex-col justify-between p-5 md:min-h-screen shrink-0">
 
   <div class="space-y-6">
-    <!-- Brand Header -->
+
     <a href="<%= isPustakawan ? '/admin' : '/katalog' %>" class="flex items-center space-x-3 group rounded-xl">
       <div class="w-10 h-10 rounded-xl <%= isPustakawan ? 'bg-slate-900 text-amber-400' : 'bg-slate-200 text-slate-700 group-hover:bg-slate-900 group-hover:text-white' %> flex items-center justify-center font-bold transition-colors shadow-sm">
         <i class="fa-solid fa-book-bookmark text-base" aria-hidden="true"></i>
@@ -24,7 +22,6 @@
       </div>
     </a>
 
-    <!-- Nav Menu List (Terpisah sesuai Role) -->
     <nav aria-label="Navigasi utama" class="space-y-1.5 text-sm font-medium">
       <% if (isPustakawan) { %>
         <div class="pb-1">
@@ -103,7 +100,6 @@
     </nav>
   </div>
 
-  <!-- Bottom User Profile & Logout -->
   <div class="space-y-3 pt-6 border-t border-slate-100">
     <div class="flex items-center justify-between gap-2 pt-1">
       <div class="flex items-center space-x-3 min-w-0">

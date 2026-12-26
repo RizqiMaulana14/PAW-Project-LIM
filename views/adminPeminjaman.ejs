@@ -6,10 +6,9 @@
 <body class="bg-[#f8f9fa] text-slate-800 font-sans antialiased selection:bg-slate-900 selection:text-white min-h-screen w-full overflow-x-hidden">
 
   <div class="flex flex-col md:flex-row min-h-screen w-full max-w-full overflow-x-hidden">
-    <!-- Sidebar Navigasi Pustakawan -->
+
     <%- include('partials/sidebar') %>
 
-    <!-- Konten Utama: Buku yang Dipinjam -->
     <main id="main-content" class="flex-1 min-w-0 p-6 sm:p-10 lg:p-12 max-w-7xl mx-auto space-y-8">
       <header class="space-y-1">
         <span class="text-[11px] font-bold tracking-widest text-slate-500 uppercase">
@@ -23,7 +22,6 @@
         </p>
       </header>
 
-      <!-- Tabel Ringkas Buku yang Dipinjam -->
       <section class="bg-white border border-slate-200/90 rounded-2xl shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs text-slate-700">

@@ -1,8 +1,6 @@
-// Logika frontend interaktif dan pencarian
 let allBooks = [];
 let pendingCancelLoanId = null;
 
-// Mengambil seluruh data produk dari backend database
 async function loadBooksData() {
   try {
     const res = await fetch('/api/produk');
@@ -12,7 +10,6 @@ async function loadBooksData() {
   }
 }
 
-// 1. Pencarian real-time dan filter katalog
 function setupLiveSearch() {
   const searchInput = document.getElementById('searchInput');
   const bookGrid = document.getElementById('bookGrid');
@@ -40,7 +37,6 @@ function setupLiveSearch() {
   });
 }
 
-// Escape karakter HTML untuk mencegah DOM XSS saat merender via innerHTML
 function escapeHtml(value) {
   if (value === null || value === undefined) return '';
   const map = {
@@ -89,7 +85,7 @@ function renderKatalogCards(booksList) {
 
           <div class="space-y-2">
             <div>
-              ${isAvailable 
+              ${isAvailable
                 ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5 animate-pulse" aria-hidden="true"></span>
                      Tersedia
@@ -121,7 +117,7 @@ function renderKatalogCards(booksList) {
           <a href="/jadwal/${safeId}" class="py-2 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold text-center transition-colors">
             Jadwal
           </a>
-          ${isAvailable 
+          ${isAvailable
             ? `<a href="/jadwal/${safeId}?action=pinjam" class="py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold text-center shadow-sm transition-all">
                  Pinjam
                </a>`
@@ -136,7 +132,6 @@ function renderKatalogCards(booksList) {
   }).join('');
 }
 
-// Detail Modal (Melihat rincian produk)
 async function openDetailModal(bookId) {
   try {
     const res = await fetch(`/api/produk/${bookId}`);
@@ -153,7 +148,7 @@ async function openDetailModal(bookId) {
     if (statusEl) statusEl.textContent = book.status || 'Tersedia';
     document.getElementById('detailRak').textContent = book.lokasi_rak || book.lokasiRak || 'Rak Umum';
     document.getElementById('detailDesc').textContent = book.deskripsi || book.description || 'Tidak ada deskripsi.';
-    
+
     const link = document.getElementById('detailJadwalLink');
     if (link) link.href = `/jadwal/${book.id}`;
 
@@ -169,7 +164,6 @@ function closeDetailModal() {
   if (modal) modal.classList.add('hidden');
 }
 
-// Toast Notifikasi Helper
 function showToast(title, desc) {
   const toast = document.getElementById('toastNotification');
   const toastTitle = document.getElementById('toastTitle');
@@ -185,7 +179,6 @@ function showToast(title, desc) {
   }, 3000);
 }
 
-// 6. Interaksi kalender dinamis dan log peminjaman
 function setupCalendarInteraction() {
   const daysGrid = document.getElementById('calendarDaysGrid');
   const monthLabel = document.getElementById('calMonthLabel');
@@ -447,7 +440,6 @@ async function executeCancelLoan() {
   }
 }
 
-// Inisialisasi DOM
 document.addEventListener('DOMContentLoaded', () => {
   loadBooksData();
   setupLiveSearch();

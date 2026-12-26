@@ -6,13 +6,11 @@
 <body class="bg-[#f8f9fa] text-slate-800 font-sans antialiased selection:bg-slate-900 selection:text-white min-h-screen w-full overflow-x-hidden">
 
   <div class="flex flex-col md:flex-row min-h-screen w-full max-w-full overflow-x-hidden">
-    <!-- Sidebar Navigasi -->
+
     <%- include('partials/sidebar') %>
 
-    <!-- Konten Utama: 1 · Katalog Buku -->
     <main id="main-content" class="flex-1 min-w-0 p-6 sm:p-10 lg:p-12 max-w-7xl mx-auto space-y-8">
-      
-      <!-- Header Halaman -->
+
       <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div class="space-y-1">
           <div class="flex flex-wrap items-center gap-2">
@@ -29,16 +27,15 @@
         </div>
       </header>
 
-      <!-- Search Bar dengan Penghitung Hasil Real-time -->
       <section aria-label="Pencarian buku">
         <form action="/katalog" method="GET" class="relative max-w-2xl" role="search">
           <label for="searchInput" class="sr-only">Cari judul, penulis, kode, atau kategori buku</label>
-          <input 
-            type="search" 
-            id="searchInput" 
-            name="search" 
+          <input
+            type="search"
+            id="searchInput"
+            name="search"
             value="<%= typeof query !== 'undefined' ? query : '' %>"
-            placeholder="Cari judul, penulis, kode, atau kategori…" 
+            placeholder="Cari judul, penulis, kode, atau kategori…"
             autocomplete="off"
             class="w-full pl-5 pr-28 py-3.5 bg-white border border-slate-200/90 rounded-2xl text-sm text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent shadow-sm transition-colors"
           >
@@ -50,10 +47,9 @@
         </form>
       </section>
 
-      <!-- Filter Cepat (Semua / Kategori) -->
       <nav aria-label="Filter kategori buku" class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
         <% categories.forEach(category => { %>
-          <a 
+          <a
             href="/katalog?kategori=<%= encodeURIComponent(category === 'Semua' ? '' : category) %><%= query ? '&search=' + encodeURIComponent(query) : '' %>"
             <% if (selectedCategory === category) { %>aria-current="true"<% } %>
             class="px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-colors border <%= selectedCategory === category ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900' %>"
@@ -63,7 +59,6 @@
         <% }); %>
       </nav>
 
-      <!-- Section: Pilihan Untukmu & Manajemen Koleksi -->
       <section class="space-y-4">
         <div class="flex items-end justify-between border-b border-slate-200/60 pb-3">
           <div>
@@ -79,19 +74,18 @@
           </div>
         </div>
 
-        <!-- Grid Kartu Buku (Operasi READ) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" id="bookGrid">
           <% if (books && books.length > 0) { %>
             <% books.forEach(book => { %>
               <div class="bg-white border border-slate-200/90 hover:border-slate-300 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow duration-200 flex flex-col justify-between gap-3 group book-card" id="card-<%= book.id %>" data-id="<%= book.id %>">
                 <div class="space-y-3">
-                  <!-- Cover Buku Box -->
+
                   <div class="h-40 rounded-xl <%= book.coverBg || 'bg-slate-100' %> flex items-center justify-center border border-slate-100">
                     <span class="text-xs text-slate-500 font-mono tracking-widest uppercase">Cover Buku</span>
                   </div>
 
                   <div class="space-y-2">
-                    <!-- Status Tersedia / Dipinjam -->
+
                     <div>
                       <% if (book.status === 'Tersedia') { %>
                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -106,7 +100,6 @@
                       <% } %>
                     </div>
 
-                    <!-- Judul & Penulis (Tahun) -->
                     <div class="space-y-0.5">
                       <h3 class="text-base font-bold text-slate-900 leading-snug">
                         <button
@@ -123,7 +116,6 @@
                       </p>
                     </div>
 
-                    <!-- Kategori & Rak -->
                     <div class="space-y-1 text-xs">
                       <p class="text-slate-700 font-medium truncate"><%= book.kategori || book.category %></p>
                       <p class="text-slate-500">Rak: <strong class="text-slate-800"><%= book.lokasi_rak || book.lokasiRak || 'Rak Umum' %></strong></p>
@@ -131,25 +123,24 @@
                   </div>
                 </div>
 
-                <!-- Tombol Aksi: Jadwal & Pinjam -->
                 <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
-                  <a 
-                    href="/jadwal/<%= book.id %>" 
+                  <a
+                    href="/jadwal/<%= book.id %>"
                     class="py-2 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold text-center transition-colors"
                   >
                     Jadwal
                   </a>
 
                   <% if (book.status === 'Tersedia') { %>
-                    <a 
-                      href="/jadwal/<%= book.id %>?action=pinjam" 
+                    <a
+                      href="/jadwal/<%= book.id %>?action=pinjam"
                       class="py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold text-center shadow-sm transition-all"
                     >
                       Pinjam
                     </a>
                   <% } else { %>
-                    <button 
-                      disabled 
+                    <button
+                      disabled
                       class="py-2 px-3 rounded-xl bg-slate-100 text-slate-400 text-xs font-semibold text-center cursor-not-allowed border border-slate-200"
                     >
                       Pinjam
@@ -173,7 +164,6 @@
     </main>
   </div>
 
-  <!-- Modal Detail Buku -->
   <div id="modalDetailProduct" role="dialog" aria-modal="true" aria-labelledby="detailTitle" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
     <div class="bg-white border border-slate-200 rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl relative overscroll-contain">
       <button type="button" onclick="closeDetailModal()" aria-label="Tutup detail buku" class="absolute top-5 right-5 w-8 h-8 flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 text-lg">
@@ -227,7 +217,6 @@
     </div>
   </div>
 
-  <!-- Floating Toast Notification -->
   <div id="toastNotification" role="status" aria-live="polite" class="fixed top-5 right-5 z-50 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center space-x-3 text-xs hidden transition-opacity">
     <i class="fa-solid fa-circle-check text-emerald-400 text-base" id="toastIcon"></i>
     <div>
@@ -236,10 +225,8 @@
     </div>
   </div>
 
-  <!-- Widget Asisten Pustaka -->
   <%- include('partials/chatWidget') %>
 
-  <!-- Client-side Interactive Script -->
   <script src="/index.js"></script>
 </body>
 </html>
