@@ -1,9 +1,8 @@
-// Seeder data awal database PostgreSQL (Users, Kategori, Produk, Peminjaman)
 import bcrypt from 'bcrypt';
 import { pathToFileURL } from 'url';
 import { sequelize, Kategori, Produk, Peminjaman, User } from '../models/index.js';
-import { authConfig } from '../config/auth.js';
-import { ROLES } from '../config/rbac.js';
+import { authConfig } from '../config/auth.config.js';
+import { ROLES } from '../config/rbac.config.js';
 
 export const initialCategories = [
   { id: 1, nama: 'Action & Adventure', tipe: 'Fiksi', deskripsi: 'Fokus utamanya adalah risiko fisik dan perjalanan berbahaya; karakter utama biasanya harus menyelesaikan misi hidup-mati' },
@@ -238,7 +237,6 @@ export const initialLoans = [
   }
 ];
 
-// Menjalankan seeding idempoten ke seluruh tabel
 export async function runSeeders() {
   await sequelize.sync({ alter: true });
 
@@ -289,7 +287,6 @@ export async function runSeeders() {
   return { success: true, message: 'Seeder database PostgreSQL selesai dijalankan.' };
 }
 
-// Eksekusi langsung melalui CLI: node seeders/seed.js
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   runSeeders()
     .then((res) => {

@@ -1,4 +1,3 @@
-// Konfigurasi integrasi Google Gemini API
 import 'dotenv/config';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 

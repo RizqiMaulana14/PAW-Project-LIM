@@ -1,4 +1,3 @@
-// Migrasi baseline aman: membuat tabel yang belum ada tanpa menghapus data existing
 module.exports = {
   async up(queryInterface, Sequelize) {
     const rawTables = await queryInterface.showAllTables();
@@ -92,6 +91,6 @@ module.exports = {
   },
 
   async down() {
-    // Baseline dipertahankan agar rollback tidak menghapus tabel dan data produksi yang sudah ada
+
   }
 };

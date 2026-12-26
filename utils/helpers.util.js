@@ -1,4 +1,3 @@
-// Fungsi pembantu (helpers) untuk timestamp, uptime, dan styling terminal
 export const formatTimestamp = (date = new Date()) => {
   const d = new Date(date);
   const pad = (n) => String(n).padStart(2, '0');
@@ -13,7 +12,6 @@ export const formatTimestamp = (date = new Date()) => {
   return `${year}-${month}-${day} ${hours}:${minutes}:${seconds} WIB`;
 };
 
-// Mengonversi detik uptime server menjadi format yang mudah dipahami
 export const formatUptime = (uptimeSeconds) => {
   const seconds = Math.floor(uptimeSeconds % 60);
   const minutes = Math.floor((uptimeSeconds / 60) % 60);
@@ -27,8 +25,6 @@ export const formatUptime = (uptimeSeconds) => {
   return parts.join(' ');
 };
 
-
-// Filter item berdasarkan kata kunci pencarian
 export const filterItems = (items, query, fields = ['title', 'author', 'category', 'nama', 'penulis', 'kategori']) => {
   if (!query || typeof query !== 'string') return items;
   const lowerQuery = query.toLowerCase().trim();
@@ -42,18 +38,14 @@ export const filterItems = (items, query, fields = ['title', 'author', 'category
   });
 };
 
-// Memberikan kode warna ANSI terminal berdasarkan status code HTTP
 export const getStatusColor = (statusCode) => {
-  if (statusCode >= 200 && statusCode < 300) return '\x1b[32m'; // Hijau
-  if (statusCode >= 300 && statusCode < 400) return '\x1b[33m'; // Kuning
-  if (statusCode >= 400 && statusCode < 500) return '\x1b[35m'; // Ungu/Magenta
-  if (statusCode >= 500) return '\x1b[31m';                     // Merah
+  if (statusCode >= 200 && statusCode < 300) return '\x1b[32m';
+  if (statusCode >= 300 && statusCode < 400) return '\x1b[33m';
+  if (statusCode >= 400 && statusCode < 500) return '\x1b[35m';
+  if (statusCode >= 500) return '\x1b[31m';
   return '\x1b[37m';
 };
 
-/**
- * Membersihkan teks input dari null byte, blok script/style, tag HTML, dan spasi tepi.
- */
 export const sanitizeText = (value) => {
   if (typeof value !== 'string') return value;
   return value
@@ -65,9 +57,6 @@ export const sanitizeText = (value) => {
     .trim();
 };
 
-/**
- * Menjalankan sanitasi string pada field object (kecuali field sensitif seperti password).
- */
 export const sanitizeObject = (data, excludedKeys = ['password']) => {
   if (!data || typeof data !== 'object' || Array.isArray(data)) return data;
   const cleaned = {};

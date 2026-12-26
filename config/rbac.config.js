@@ -1,4 +1,3 @@
-// Konfigurasi skema Role-Based Access Control (RBAC)
 export const ROLES = {
   PUSTAKAWAN: 'pustakawan',
   MEMBER: 'member'

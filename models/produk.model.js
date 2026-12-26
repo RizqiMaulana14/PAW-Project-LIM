@@ -1,6 +1,5 @@
-// Model Produk (Buku) murni Sequelize ORM
 import { DataTypes } from 'sequelize';
-import { sequelize } from '../config/db.js';
+import { sequelize } from '../config/db.config.js';
 
 export const Produk = sequelize.define('Produk', {
   id: {

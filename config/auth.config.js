@@ -1,4 +1,3 @@
-// Konfigurasi autentikasi JWT dan HttpOnly Cookie
 import 'dotenv/config';
 
 export const authConfig = {

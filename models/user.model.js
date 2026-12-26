@@ -1,7 +1,6 @@
-// Model User (Pustakawan & Member) murni Sequelize ORM
 import { DataTypes } from 'sequelize';
-import { sequelize } from '../config/db.js';
-import { ROLES } from '../config/rbac.js';
+import { sequelize } from '../config/db.config.js';
+import { ROLES } from '../config/rbac.config.js';
 
 export const User = sequelize.define('User', {
   id: {

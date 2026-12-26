@@ -1,6 +1,5 @@
-// Model Peminjaman murni Sequelize ORM
 import { DataTypes } from 'sequelize';
-import { sequelize } from '../config/db.js';
+import { sequelize } from '../config/db.config.js';
 
 export const Peminjaman = sequelize.define('Peminjaman', {
   id: {

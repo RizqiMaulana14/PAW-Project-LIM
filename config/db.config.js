@@ -1,4 +1,3 @@
-// Konfigurasi koneksi PostgreSQL dengan Sequelize ORM
 import { Sequelize } from 'sequelize';
 import 'dotenv/config';
 
@@ -8,7 +7,6 @@ const dbPassword = process.env.DB_PASSWORD || '';
 const dbHost = process.env.DB_HOST || '127.0.0.1';
 const dbPort = Number(process.env.DB_PORT || 5432);
 
-// Inisialisasi instance Sequelize
 export const sequelize = new Sequelize(dbName, dbUser, dbPassword, {
   host: dbHost,
   port: dbPort,
@@ -26,7 +24,6 @@ export const sequelize = new Sequelize(dbName, dbUser, dbPassword, {
   }
 });
 
-// Uji koneksi ke database PostgreSQL
 export async function testDbConnection() {
   try {
     await sequelize.authenticate();

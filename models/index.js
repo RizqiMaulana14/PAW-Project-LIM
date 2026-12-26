@@ -1,11 +1,9 @@
-// Inisialisasi relasi asosiasi antar-model dan fungsi sinkronisasi database
-import { sequelize } from '../config/db.js';
-import { Kategori } from './kategori.js';
-import { Produk } from './produk.js';
-import { Peminjaman } from './peminjaman.js';
-import { User } from './user.js';
+import { sequelize } from '../config/db.config.js';
+import { Kategori } from './kategori.model.js';
+import { Produk } from './produk.model.js';
+import { Peminjaman } from './peminjaman.model.js';
+import { User } from './user.model.js';
 
-// Relasi Kategori <-> Produk
 Kategori.hasMany(Produk, {
   foreignKey: 'kategori_id',
   as: 'produkList',
@@ -20,7 +18,6 @@ Produk.belongsTo(Kategori, {
   onUpdate: 'CASCADE'
 });
 
-// Relasi Produk <-> Peminjaman
 Produk.hasMany(Peminjaman, {
   foreignKey: 'produk_id',
   as: 'peminjamanList',
@@ -35,7 +32,6 @@ Peminjaman.belongsTo(Produk, {
   onUpdate: 'CASCADE'
 });
 
-// Relasi User <-> Peminjaman
 User.hasMany(Peminjaman, {
   foreignKey: 'user_id',
   as: 'peminjamanList',
@@ -50,7 +46,6 @@ Peminjaman.belongsTo(User, {
   onUpdate: 'CASCADE'
 });
 
-// Verifikasi koneksi dan kesiapan skema database (dikelola via migrasi sequelize-cli)
 export async function syncDatabase() {
   try {
     await sequelize.authenticate();

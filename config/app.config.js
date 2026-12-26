@@ -1,4 +1,3 @@
-// Konfigurasi utama aplikasi dan informasi kelompok
 import 'dotenv/config';
 
 export const appConfig = {
