@@ -11,6 +11,7 @@ import webRoutes from './routes/web.routes.js';
 import chatRoutes from './routes/chat.routes.js';
 import authRoutes from './routes/auth.routes.js';
 import memberRoutes from './routes/member.routes.js';
+import monitoringRoutes from './routes/monitoring.routes.js';
 import { startTelegramBot } from './services/telegram.service.js';
 
 const __dirname = import.meta.dirname;
@@ -42,6 +43,7 @@ app.set('views', path.join(__dirname, 'views'));
 
 app.use(express.static(path.join(__dirname, 'public')));
 
+app.use('/', monitoringRoutes);
 app.use('/', webRoutes);
 app.use(appConfig.apiPrefix || '/api', authRoutes);
 app.use(appConfig.apiPrefix || '/api', memberRoutes);
@@ -62,12 +64,21 @@ app.use((req, res) => {
 });
 
 app.use((err, req, res, next) => {
-  console.error('\x1b[31m[ERROR]\x1b[0m Terjadi kesalahan pada server:', err.message);
+  console.error(JSON.stringify({
+    timestamp: new Date().toISOString(),
+    level: 'error',
+    request_id: req.requestId || null,
+    method: req.method,
+    path: String(req.originalUrl || req.url || '/').split('?')[0],
+    status: 500,
+    message: err.message
+  }));
 
   if (req.originalUrl.startsWith('/api')) {
     return res.status(500).json({
       status: 'error',
       code: 500,
+      requestId: req.requestId || null,
       message: 'Internal Server Error',
       error: appConfig.env === 'development' ? err.message : undefined
     });
