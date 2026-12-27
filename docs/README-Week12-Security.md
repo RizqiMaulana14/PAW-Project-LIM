@@ -8,7 +8,7 @@ Dokumentasi implementasi dan pengujian keamanan aplikasi (*Web Security*) melipu
 
 Melanjutkan project dari **Week 11**, milestone **Week 12** melakukan audit keamanan menyeluruh (*Sebelum vs Sesudah Perbaikan*) pada fitur-fitur nyata aplikasi LIM (Login, Kelola Member, CRUD Koleksi Buku Admin, Pencarian Katalog, Peminjaman, dan Asisten AI Chat).
 
-Dari pengujian awal ditemukan beberapa celah keamanan yang kemudian diperbaiki, diuji ulang secara manual maupun otomatis (`npm test`), serta didokumentasikan pada [tugas/week12-tugas.md](../tugas/week12-tugas.md).
+Dari pengujian awal ditemukan beberapa celah keamanan yang kemudian diperbaiki, diuji ulang secara manual maupun otomatis (`npm test`), serta didokumentasikan pada [docs/tugas/week12-tugas.md](tugas/week12-tugas.md).
 
 ---
 
@@ -57,9 +57,9 @@ npm test
 
 ---
 
-## Dokumentasi & Screenshot Pengujian (`tugas/tugas12/`)
+## Dokumentasi & Screenshot Pengujian (`docs/tugas/tugas12/`)
 
-Laporan lengkap beserta seluruh bukti screenshot (*Sebelum vs Sesudah Perbaikan*) tersedia di [tugas/week12-tugas.md](../tugas/week12-tugas.md):
+Laporan lengkap beserta seluruh bukti screenshot (*Sebelum vs Sesudah Perbaikan*) tersedia di [docs/tugas/week12-tugas.md](tugas/week12-tugas.md):
 - `w12-1a-validasi-input-kosong-tipe.png`, `w12-1b-validasi-tahun-besar.png`, `w12-1c-validasi-id-overflow.png` — Validasi Input Server-Side (`400 Bad Request` input kosong, tipe data salah, tahun > 2100, dan ID integer overflow).
 - `w12-2a-sanitasi-sebelum.png`, `w12-2b-sanitasi-sesudah.png` — Sanitasi Input (*Sebelum vs Sesudah* tag HTML dibersihkan).
 - `w12-3a-escaping-bold.png`, `w12-3b-escaping-img-onerror.png` — Perbandingan HTML Escaping (`<%= %>` vs `<%- %>`) dengan payload `<b>apa gitu</b>` dan `<img src=x onerror=alert(1)>`.
@@ -83,5 +83,5 @@ Laporan lengkap beserta seluruh bukti screenshot (*Sebelum vs Sesudah Perbaikan*
 - [x] Pengujian perbandingan HTML Escaping (`<%= %>` vs `<%- %>`) didokumentasikan dan seluruh view tetap menggunakan `<%= %>`.
 - [x] Pengujian SQL Injection dilakukan dan terverifikasi aman via Sequelize *parameterized query*.
 - [x] Pengujian XSS dilakukan pada Chat AI dan CRUD/Pencarian, serta celah Stored/DOM XSS + CSP diperbaiki dan diuji ulang.
-- [x] Dokumentasi dan screenshot sebelum/sesudah tersedia di [tugas/week12-tugas.md](../tugas/week12-tugas.md).
+- [x] Dokumentasi dan screenshot sebelum/sesudah tersedia di [docs/tugas/week12-tugas.md](tugas/week12-tugas.md).
 - [x] Seluruh unit dan integration test (`npm test`) lulus (`70/70`).

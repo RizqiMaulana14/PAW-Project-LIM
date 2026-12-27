@@ -2,7 +2,7 @@
 
 Dokumentasi lanjutan project **Pustaka LIM (Library Integrated Management)** (`PAW-Project-LIM`) untuk milestone **Integrasi Database dan Implementasi CRUD (Create, Read, Update, Delete)**.
 
-> Catatan penamaan: Pada repositori ini, dokumentasi awal milestone ini tersimpan pada [tugas/Tugas8.md](../tugas/Tugas8.md) (semula menggunakan MySQL/`mysql2`), kemudian disempurnakan dengan migrasi ke **PostgreSQL + Sequelize ORM + Validasi Joi** pada commit `Week10` (`79c7d59` & `11dc324`).
+> Catatan penamaan: Pada repositori ini, dokumentasi awal milestone ini tersimpan pada [docs/tugas/Tugas8.md](tugas/Tugas8.md) (semula menggunakan MySQL/`mysql2`), kemudian disempurnakan dengan migrasi ke **PostgreSQL + Sequelize ORM + Validasi Joi** pada commit `Week10` (`79c7d59` & `11dc324`).
 
 ---
 

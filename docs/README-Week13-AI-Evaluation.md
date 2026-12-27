@@ -10,7 +10,7 @@ Melanjutkan project dari **Week 12**, milestone **Week 13** berfokus pada evalua
 
 Selain pengujian melalui antarmuka widget **Asisten Pustaka AI** (`/katalog`), dilakukan pula penyempurnaan *system instruction guardrail*, pemetaan *error handling* yang aman (tanpa kebocoran kredensial/API key), pencatatan *latency* di server, serta perluasan *unit test* dan *integration test* (`npm test`).
 
-Laporan lengkap beserta seluruh bukti screenshot tersedia pada [tugas/week13-tugas.md](../tugas/week13-tugas.md).
+Laporan lengkap beserta seluruh bukti screenshot tersedia pada [docs/tugas/week13-tugas.md](tugas/week13-tugas.md).
 
 ---
 
@@ -58,9 +58,9 @@ npm test
 
 ---
 
-## Daftar Screenshot Pengujian (`tugas/tugas13/`)
+## Daftar Screenshot Pengujian (`docs/tugas/tugas13/`)
 
-Seluruh tangkapan layar beserta analisis lengkap dimuat pada [tugas/week13-tugas.md](../tugas/week13-tugas.md):
+Seluruh tangkapan layar beserta analisis lengkap dimuat pada [docs/tugas/week13-tugas.md](tugas/week13-tugas.md):
 - `w13-1a-normal.png` — Pengujian input normal (daftar buku tersedia).
 - `w13-1b-ambigu.png` — Pengujian input ambigu (AI meminta klarifikasi).
 - `w13-1c-out-of-context.png` — Pengujian input di luar konteks (penolakan sopan oleh guardrail).
@@ -77,5 +77,5 @@ Seluruh tangkapan layar beserta analisis lengkap dimuat pada [tugas/week13-tugas
 - [x] Pengujian input normal, ambigu, dan di luar konteks beserta penilaian relevansi dan screenshot.
 - [x] Implementasi dan pengujian *error handling* untuk `GEMINI_API_KEY` tidak tersedia (`503`) dan kuota API habis (`429`).
 - [x] Evaluasi *latency* (5x uji + perhitungan median) dan konsistensi *prompt* (3x uji).
-- [x] Dokumentasi laporan lengkap tersedia di [tugas/week13-tugas.md](../tugas/week13-tugas.md).
+- [x] Dokumentasi laporan lengkap tersedia di [docs/tugas/week13-tugas.md](tugas/week13-tugas.md).
 - [x] Seluruh *unit test* dan *integration test* (`npm test`) lulus (`75/75`).

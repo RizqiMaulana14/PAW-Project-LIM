@@ -12,7 +12,7 @@ Melanjutkan project dari **Week 13**, milestone **Week 14** menghubungkan aplika
 2. **Interaksi Admin via Bot Command:** Menyediakan perintah `/start`, `/statistik`, `/kategori`, dan `/cari <kata kunci>` yang mengambil data *real-time* dari database PostgreSQL dan dibatasi khusus untuk `TELEGRAM_CHAT_ID` admin.
 3. **Mekanisme Long Polling & Reuse Logic (DRY):** Menjalankan satu instance *singleton* Long Polling bersama server Express, serta berbagi *service* query perpustakaan (`services/library.service.js`) antara antarmuka web EJS dan Telegram Bot.
 
-Laporan lengkap beserta seluruh bukti screenshot tersedia pada [tugas/week14-tugas.md](../tugas/week14-tugas.md).
+Laporan lengkap beserta seluruh bukti screenshot tersedia pada [docs/tugas/week14-tugas.md](tugas/week14-tugas.md).
 
 ---
 
@@ -55,9 +55,9 @@ npm test
 
 ---
 
-## Daftar Screenshot Pengujian (`tugas/tugas14/`)
+## Daftar Screenshot Pengujian (`docs/tugas/tugas14/`)
 
-Seluruh tangkapan layar beserta analisis lengkap dimuat pada [tugas/week14-tugas.md](../tugas/week14-tugas.md):
+Seluruh tangkapan layar beserta analisis lengkap dimuat pada [docs/tugas/week14-tugas.md](tugas/week14-tugas.md):
 - `w14-1-botfather.png` — Pembuatan bot `@lim_pustakawan_bot` melalui `@BotFather` (token disensor).
 - `w14-2-web-log-peminjaman.png` — Bukti transaksi peminjaman pada halaman `/log-peminjaman` web LIM.
 - `w14-2a-bot-command-statistik-kategori.jpeg` — Respons command `/statistik`, `/kategori`, dan notifikasi pembatalan peminjaman di Telegram.
@@ -74,5 +74,5 @@ Seluruh tangkapan layar beserta analisis lengkap dimuat pada [tugas/week14-tugas
 - [x] Implementasi minimal 1 *bot command* yang mengambil data database (`/statistik`, `/kategori`, `/cari`) dengan pembatasan akses admin.
 - [x] Penerapan mekanisme **Long Polling** (*singleton*) dan prinsip **DRY** melalui `services/library.service.js`.
 - [x] Pengujian ketahanan aplikasi web ketika pengiriman notifikasi Telegram gagal.
-- [x] Dokumentasi laporan lengkap tersedia di [tugas/week14-tugas.md](../tugas/week14-tugas.md).
+- [x] Dokumentasi laporan lengkap tersedia di [docs/tugas/week14-tugas.md](tugas/week14-tugas.md).
 - [x] Seluruh *unit test* dan *integration test* (`npm test`) lulus (`75/75`).

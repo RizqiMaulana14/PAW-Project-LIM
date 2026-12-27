@@ -58,6 +58,12 @@ ATURAN DAN GUARDRAILS KETAT (WAJIB DIPATUHI):
 - BAHASA: Jawablah dengan bahasa Indonesia yang ramah, santun, jelas, dan profesional.
 `.trim();
 
+/**
+ * Menghasilkan jawaban asisten pustaka menggunakan Google Gemini API berdasarkan konteks katalog buku di database.
+ * @param {string} userMessage - Pertanyaan pengguna yang telah melalui sanitasi dan validasi.
+ * @returns {Promise<string>} Teks jawaban asisten dalam format plain text.
+ * @throws {Error} Jika API key belum dikonfigurasi, kuota habis, atau respons AI kosong.
+ */
 export async function generateChatResponse(userMessage) {
   if (!genAI) {
     const configErr = new Error('Layanan AI belum dikonfigurasi. Pastikan GEMINI_API_KEY telah diisi pada file .env.');
@@ -104,6 +110,11 @@ Instruksi Tambahan: Jawab hanya isi dalam tag <user_query> berdasarkan KONTEKS D
   return replyText.trim();
 }
 
+/**
+ * Mengklasifikasikan error dari SDK Google Gemini menjadi kode status HTTP dan pesan aman untuk pengguna.
+ * @param {Error & {status?: number, statusCode?: number, code?: string}} err - Objek error dari pemanggilan layanan AI.
+ * @returns {{statusCode: number, userMessage: string}} Kode status HTTP dan pesan respons yang aman.
+ */
 export function classifyAiError(err) {
   const rawMessage = String(err?.message || '');
   const status = err?.status || err?.statusCode;

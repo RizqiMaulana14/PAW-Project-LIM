@@ -1,6 +1,12 @@
 import { sanitizeObject } from '../utils/helpers.util.js';
 import { chatInputSchema } from '../validators/chat.validator.js';
 
+/**
+ * Factory middleware untuk menyaring (sanitasi) dan memvalidasi data request menggunakan skema Joi.
+ * @param {import('joi').ObjectSchema} schema - Skema validasi Joi yang akan diterapkan.
+ * @param {'body'|'params'|'query'} [source='body'] - Sumber properti pada objek `req` yang divalidasi.
+ * @returns {import('express').RequestHandler} Middleware Express untuk validasi request.
+ */
 export const validate = (schema, source = 'body') => {
   return (req, res, next) => {
     const dataToValidate = sanitizeObject(req[source]);
@@ -28,6 +34,13 @@ export const validate = (schema, source = 'body') => {
   };
 };
 
+/**
+ * Middleware khusus untuk mensanitasi dan memvalidasi payload pesan chat AI pada `POST /api/chat`.
+ * @param {import('express').Request} req - Objek request Express.
+ * @param {import('express').Response} res - Objek response Express.
+ * @param {import('express').NextFunction} next - Fungsi untuk melanjutkan ke handler berikutnya.
+ * @returns {void}
+ */
 export function validateChatInput(req, res, next) {
   const sanitizedBody = sanitizeObject(req.body);
   const { error, value } = chatInputSchema.validate(sanitizedBody, { abortEarly: false });

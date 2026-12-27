@@ -1,6 +1,11 @@
 import { Op } from 'sequelize';
 import { Produk, Peminjaman, Kategori } from '../models/index.js';
 
+/**
+ * Menghitung statistik agregat perpustakaan (total buku, buku tersedia, dipinjam,
+ * jumlah kategori, dan jumlah peminjaman aktif).
+ * @returns {Promise<{totalBooks: number, availableBooks: number, borrowedBooks: number, totalCategories: number, activeLoans: number}>} Ringkasan statistik perpustakaan.
+ */
 export async function getLibraryStatistics() {
   const [totalBooks, availableBooks, borrowedBooks, totalCategories, activeLoans] = await Promise.all([
     Produk.count(),
@@ -23,6 +28,10 @@ export async function getLibraryStatistics() {
   };
 }
 
+/**
+ * Mengambil rincian jumlah buku per kategori beserta jumlah buku tersedia dan dipinjam.
+ * @returns {Promise<Array<{kategoriId: number, kategori: string, total: number, available: number, borrowed: number}>>} Daftar ringkasan buku per kategori.
+ */
 export async function getLibraryTotalPerCategory() {
   const categories = await Kategori.findAll({
     attributes: ['id', 'nama'],
@@ -51,6 +60,12 @@ export async function getLibraryTotalPerCategory() {
   });
 }
 
+/**
+ * Mencari buku pada katalog berdasarkan kata kunci judul, penulis, kode buku, atau nama kategori.
+ * @param {string} keyword - Kata kunci pencarian buku.
+ * @param {number} [limit=10] - Jumlah maksimum hasil yang dikembalikan.
+ * @returns {Promise<Array<{id: number, kode: string, nama: string, penulis: string, kategori: string, status: string, lokasi_rak: string}>>} Daftar buku yang cocok dengan kata kunci.
+ */
 export async function searchBookLibraryStatus(keyword, limit = 10) {
   const q = typeof keyword === 'string' ? keyword.trim() : '';
   if (!q) return [];

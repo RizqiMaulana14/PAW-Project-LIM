@@ -56,7 +56,7 @@ LIM/
 │       ├── chat.test.js                     # Integration test POST /api/chat (401, 200, 400, 503, 500)
 │       ├── peminjaman.test.js               # Integration test GET/POST/DELETE /api/peminjaman
 │       └── produk.test.js                   # Integration test /api/status, CRUD /api/produk, & /api/kategori
-├── tugas/
+├── docs/tugas/
 │   ├── week11-tugas.md                      # Laporan resmi Week 11 beserta 3 screenshot bukti pengujian
 │   └── tugas11/
 │       ├── w11-unit-testing.png             # Screenshot Unit Testing
@@ -85,8 +85,8 @@ Menguji alur HTTP end-to-end menggunakan **Supertest** (`route -> middleware aut
 - `chat.test.js` (7 test): `POST /api/chat` (`401`, `200`, `400` input kosong / >500 karakter / tanpa `message`, `503`, `500`).
 - `app.test.js` (4 test): Integrasi `app.js` & `webRoutes` (`/api/status`, `/api/tidak-ada` 404 JSON, render HTML `/katalog`, `/jadwal/7`, `/log-peminjaman`, `/admin`, serta redirect route web tak dikenal).
 
-### 3. Code Coverage & Dokumentasi (`tugas/week11-tugas.md`)
-Hasil pengukuran coverage menggunakan `npm run coverage` yang terdokumentasi pada [tugas/week11-tugas.md](../tugas/week11-tugas.md) (beserta screenshot di `tugas/tugas11/`: `w11-unit-testing.png`, `w11-integration-testing.png`, dan `w11-code-coverage.png`):
+### 3. Code Coverage & Dokumentasi (`docs/tugas/week11-tugas.md`)
+Hasil pengukuran coverage menggunakan `npm run coverage` yang terdokumentasi pada [docs/tugas/week11-tugas.md](tugas/week11-tugas.md) (beserta screenshot di `docs/tugas/tugas11/`: `w11-unit-testing.png`, `w11-integration-testing.png`, dan `w11-code-coverage.png`):
 
 | Statements | Branches | Functions | Lines |
 | :---: | :---: | :---: | :---: |
@@ -133,5 +133,5 @@ npm run coverage
 - [x] Integration testing diimplementasikan dengan Supertest pada `tests/integration/`.
 - [x] Fixtures dan setup test dipisahkan pada `tests/fixtures/` dan `tests/setup/`.
 - [x] Code coverage dikonfigurasi dengan `@vitest/coverage-v8` (`vitest.config.js`).
-- [x] File laporan dan tiga screenshot pengujian tersedia di [tugas/week11-tugas.md](../tugas/week11-tugas.md).
+- [x] File laporan dan tiga screenshot pengujian tersedia di [docs/tugas/week11-tugas.md](tugas/week11-tugas.md).
 - [x] Perubahan kode dan dokumentasi telah di-commit dan di-push ke GitHub.
