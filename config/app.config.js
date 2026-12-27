@@ -3,7 +3,7 @@ import 'dotenv/config';
 export const appConfig = {
   appName: process.env.APP_NAME || 'Library Integrated Management (LIM)',
   appShortName: 'LIM',
-  version: '2.0.0',
+  version: '1.0.0',
   port: process.env.PORT || 3000,
   env: process.env.NODE_ENV || 'development',
   apiPrefix: '/api',
@@ -16,12 +16,14 @@ export const appConfig = {
   },
   groupInfo: {
     kelas: 'PAW - Kelompok 2',
-    tugas: 'PPAW Project Berkelanjutan - Integrasi Database & Implementasi CRUD',
+    tugas: 'PPAW Project Berkelanjutan - Library Integrated Management (LIM)',
     members: [
       { name: 'Rizqi Maulana Fitrah', nim: '20240140113' },
       { name: 'Muhammad Rasyid Ridha Aqimuddin', nim: '20240140151' },
       { name: 'Rizki Fadhil Budiastanto', nim: '20240140112' },
-      { name: 'Akhmad Rezky Utama', nim: '20240140161' }
+      { name: 'Akhmad Rezky Utama', nim: '20240140261' },
+      { name: 'Faid Arya Pamungkas', nim: '20240140108' },
+      { name: 'Muhammad Lutfi Sirajul Huda', nim: '20240140134' }
     ]
   }
 };
