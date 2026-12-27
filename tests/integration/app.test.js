@@ -118,4 +118,43 @@ describe('Integrasi Aplikasi Express (app.js & webRoutes)', () => {
     expect(resMember.status).toBe(302);
     expect(resMember.headers.location).toBe('/katalog');
   });
+
+  it('GET /health mengembalikan 200 beserta X-Request-Id dan uptime', async () => {
+    const res = await request(app).get('/health');
+
+    expect(res.status).toBe(200);
+    expect(res.headers['x-request-id']).toMatch(/^req-/);
+    expect(res.body).toMatchObject({
+      status: 'ok',
+      requestId: res.headers['x-request-id']
+    });
+    expect(typeof res.body.uptimeSeconds).toBe('number');
+  });
+
+  it('GET /ready mengembalikan 200 saat DB terhubung dan 503 saat DB terputus', async () => {
+    const resOk = await request(app).get('/ready');
+    expect(resOk.status).toBe(200);
+    expect(resOk.body.status).toBe('ready');
+    expect(resOk.body.dependencies.database.status).toBe('connected');
+
+    testDbConnection.mockResolvedValueOnce({ connected: false, message: 'Koneksi gagal' });
+    const resFail = await request(app).get('/ready');
+    expect(resFail.status).toBe(503);
+    expect(resFail.body.status).toBe('not_ready');
+    expect(resFail.body.dependencies.database.status).toBe('disconnected');
+  });
+
+  it('GET /api/metrics mengembalikan ringkasan metrik performa (p50, p95, p99, status, memory)', async () => {
+    await request(app).get('/health');
+    const res = await request(app).get('/api/metrics');
+
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe('ok');
+    expect(res.body.data.totalRequests).toBeGreaterThanOrEqual(1);
+    expect(res.body.data.responseTimeMs).toHaveProperty('p50');
+    expect(res.body.data.responseTimeMs).toHaveProperty('p95');
+    expect(res.body.data.responseTimeMs).toHaveProperty('p99');
+    expect(res.body.data).toHaveProperty('error5xx');
+    expect(res.body.data.memoryUsage).toHaveProperty('rssMb');
+  });
 });
