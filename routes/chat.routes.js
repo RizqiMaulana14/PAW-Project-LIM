@@ -1,6 +1,6 @@
 import express from 'express';
 import { postChatMessage } from '../controllers/api.controller.js';
-import { validateChatInput } from '../middlewares/validate-chat.middleware.js';
+import { validateChatInput } from '../middlewares/validate.middleware.js';
 import { requireAuth, authorize } from '../middlewares/auth.middleware.js';
 import { PERMISSIONS } from '../config/rbac.config.js';
 

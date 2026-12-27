@@ -70,11 +70,40 @@ export const sanitizeObject = (data, excludedKeys = ['password']) => {
   return cleaned;
 };
 
+export const formatProduct = (item) => {
+  if (!item) return null;
+  const raw = item.toJSON ? item.toJSON() : item;
+  const kategoriNama = raw.kategoriRel?.nama || 'Umum';
+
+  return {
+    id: raw.id,
+    kode: raw.kode || `BOK-${String(raw.id).padStart(3, '0')}`,
+    nama: raw.nama,
+    title: raw.nama,
+    penulis: raw.penulis,
+    author: raw.penulis,
+    kategori_id: raw.kategori_id,
+    kategori: kategoriNama,
+    category: kategoriNama,
+    status: raw.status || 'Tersedia',
+    lokasi_rak: raw.lokasi_rak || 'Rak Umum',
+    lokasiRak: raw.lokasi_rak || 'Rak Umum',
+    tahun: Number(raw.tahun || 2024),
+    cover_bg: raw.cover_bg || 'bg-slate-100',
+    coverBg: raw.cover_bg || 'bg-slate-100',
+    deskripsi: raw.deskripsi || '',
+    description: raw.deskripsi || '',
+    created_at: raw.createdAt || raw.created_at,
+    updated_at: raw.updatedAt || raw.updated_at
+  };
+};
+
 export default {
   formatTimestamp,
   formatUptime,
   filterItems,
   getStatusColor,
   sanitizeText,
-  sanitizeObject
+  sanitizeObject,
+  formatProduct
 };

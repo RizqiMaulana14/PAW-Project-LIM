@@ -3,34 +3,7 @@ import { Produk, Kategori, Peminjaman, User } from '../models/index.js';
 import { appConfig } from '../config/app.config.js';
 import { ROLES } from '../config/rbac.config.js';
 import { getLibraryStatistics } from '../services/library.service.js';
-
-function formatProduct(item) {
-  if (!item) return null;
-  const raw = item.toJSON ? item.toJSON() : item;
-  const kategoriNama = raw.kategoriRel?.nama || 'Umum';
-
-  return {
-    id: raw.id,
-    kode: raw.kode || `BOK-${String(raw.id).padStart(3, '0')}`,
-    nama: raw.nama,
-    title: raw.nama,
-    penulis: raw.penulis,
-    author: raw.penulis,
-    kategori_id: raw.kategori_id,
-    kategori: kategoriNama,
-    category: kategoriNama,
-    status: raw.status || 'Tersedia',
-    lokasiRak: raw.lokasi_rak || 'Rak Umum',
-    lokasi_rak: raw.lokasi_rak || 'Rak Umum',
-    tahun: Number(raw.tahun || 2024),
-    coverBg: raw.cover_bg || 'bg-slate-100',
-    cover_bg: raw.cover_bg || 'bg-slate-100',
-    deskripsi: raw.deskripsi || '',
-    description: raw.deskripsi || '',
-    created_at: raw.createdAt || raw.created_at,
-    updated_at: raw.updatedAt || raw.updated_at
-  };
-}
+import { formatProduct } from '../utils/helpers.util.js';
 
 async function fetchProducts(search = '', kategori = '', status = '') {
   const whereConditions = [];

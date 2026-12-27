@@ -3,7 +3,7 @@ import { Op } from 'sequelize';
 import { sequelize, Produk, Kategori, Peminjaman } from '../models/index.js';
 import { appConfig } from '../config/app.config.js';
 import { testDbConnection } from '../config/db.config.js';
-import { formatTimestamp, formatUptime } from '../utils/helpers.util.js';
+import { formatTimestamp, formatUptime, formatProduct } from '../utils/helpers.util.js';
 import { ROLES } from '../config/rbac.config.js';
 import {
   notifyAdminPeminjaman,
@@ -19,34 +19,6 @@ async function runTransaction(callback) {
     return sequelize.transaction(callback);
   }
   return callback(null);
-}
-
-function formatProduct(item) {
-  if (!item) return null;
-  const raw = item.toJSON ? item.toJSON() : item;
-  const kategoriNama = raw.kategoriRel?.nama || 'Umum';
-
-  return {
-    id: raw.id,
-    kode: raw.kode || `BOK-${String(raw.id).padStart(3, '0')}`,
-    nama: raw.nama,
-    title: raw.nama,
-    penulis: raw.penulis,
-    author: raw.penulis,
-    kategori_id: raw.kategori_id,
-    kategori: kategoriNama,
-    category: kategoriNama,
-    status: raw.status || 'Tersedia',
-    lokasi_rak: raw.lokasi_rak || 'Rak Umum',
-    lokasiRak: raw.lokasi_rak || 'Rak Umum',
-    tahun: Number(raw.tahun || 2024),
-    cover_bg: raw.cover_bg || 'bg-slate-100',
-    coverBg: raw.cover_bg || 'bg-slate-100',
-    deskripsi: raw.deskripsi || '',
-    description: raw.deskripsi || '',
-    created_at: raw.createdAt || raw.created_at,
-    updated_at: raw.updatedAt || raw.updated_at
-  };
 }
 
 export const getStatus = async (req, res) => {
@@ -520,8 +492,8 @@ export const createPeminjaman = async (req, res) => {
         user_id: req.user?.id || null,
         peminjam_nama: peminjamNama || req.user?.nama || 'Member Pustaka',
         tanggal_pinjam: startDate || 'Hari ini',
-        tanggal_kembali: endDate || '14 hari ke depan',
-        sisa_waktu: '14 hari lagi',
+        tanggal_kembali: endDate || '7 hari ke depan',
+        sisa_waktu: '7 hari lagi',
         status: 'Sedang dipinjam',
         catatan: 'Peminjaman reguler'
       }, txOpt);
