@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { validate } from '../../../middlewares/validate.middleware.js';
-import { validateChatInput } from '../../../middlewares/validate-chat.middleware.js';
+import { validate, validateChatInput } from '../../../middlewares/validate.middleware.js';
 import { createLoanSchema } from '../../../validators/loan.validator.js';
 import { createMemberSchema } from '../../../validators/member.validator.js';
 import {

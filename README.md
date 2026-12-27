@@ -33,7 +33,7 @@ Setiap milestone pengembangan didokumentasikan secara terpisah pada direktori `d
 | **Week 13 (Evaluasi Generative AI)** | Evaluasi Relevansi, Guardrail, Error Handling API AI, Latency, & Konsistensi Prompt | [docs/README-Week13-AI-Evaluation.md](docs/README-Week13-AI-Evaluation.md) |
 | **Week 14 (Integrasi Telegram Bot)** | Notifikasi Proses Bisnis Otomatis, Admin Bot Commands, Long Polling, & Reuse Logic (DRY) | [docs/README-Week14-Telegram.md](docs/README-Week14-Telegram.md) |
 
-> Dokumentasi tugas tambahan juga tersedia di [tugas/Tugas8.md](tugas/Tugas8.md), laporan pengujian Week 11 di [tugas/week11-tugas.md](tugas/week11-tugas.md), laporan pengujian keamanan Week 12 di [tugas/week12-tugas.md](tugas/week12-tugas.md), laporan evaluasi integrasi AI Week 13 di [tugas/week13-tugas.md](tugas/week13-tugas.md), laporan integrasi Telegram Bot Week 14 di [tugas/week14-tugas.md](tugas/week14-tugas.md), serta kumpulan **Structural & Behavioral Diagram UML** di [assets/uml/diagram-uml.md](assets/uml/diagram-uml.md).
+> Dokumentasi tugas tambahan juga tersedia di [docs/tugas/Tugas8.md](docs/tugas/Tugas8.md), laporan pengujian Week 11 di [docs/tugas/week11-tugas.md](docs/tugas/week11-tugas.md), laporan pengujian keamanan Week 12 di [docs/tugas/week12-tugas.md](docs/tugas/week12-tugas.md), laporan evaluasi integrasi AI Week 13 di [docs/tugas/week13-tugas.md](docs/tugas/week13-tugas.md), laporan integrasi Telegram Bot Week 14 di [docs/tugas/week14-tugas.md](docs/tugas/week14-tugas.md), serta kumpulan **Structural & Behavioral Diagram UML** di [docs/uml/diagram-uml.md](docs/uml/diagram-uml.md).
 
 ---
 
@@ -54,22 +54,21 @@ Setiap milestone pengembangan didokumentasikan secara terpisah pada direktori `d
 
 ```text
 LIM/
-├── assets/                 # Diagram UML (Structural & Behavioral) berbasis Mermaid
-├── config/                 # Konfigurasi app, auth/JWT, RBAC, PostgreSQL, Gemini API, & Telegram Bot
+├── config/                 # Konfigurasi app, auth/JWT, RBAC, PostgreSQL, Sequelize CLI, Gemini API, & Telegram Bot
 ├── controllers/            # Logika handler web EJS, REST API, auth, member, & AI chat
 ├── database/               # Skema SQL PostgreSQL (schema_postgres.sql)
-├── docs/                   # README dokumentasi tiap pekan
+├── docs/                   # README tiap pekan, laporan tugas (docs/tugas/), & diagram UML (docs/uml/)
 ├── middlewares/            # Logger HTTP, sanitasi & validasi Joi, autentikasi JWT, & RBAC
 ├── migrations/             # Migrasi skema database, indeks, & constraint Sequelize CLI
 ├── models/                 # Model Sequelize (User, Kategori, Produk, Peminjaman)
-├── public/                 # Aset statis frontend (index.js dengan DOM escaping, style.css)
+├── public/                 # Aset statis frontend (style.css & skrip eksternal di public/js/)
 ├── routes/                 # Routing web EJS, API CRUD, auth, member, & chat AI
-├── seeders/                # Seeder data awal idempoten (seed.js)
+├── seeders/                # Seeder data awal idempoten (database.seeder.js)
 ├── services/               # Shared service perpustakaan (DRY), Google Gemini AI, & Telegram Bot
 ├── tests/                  # Unit test, integration test, fixtures, & setup Vitest
-├── tugas/                  # Laporan tugas mingguan & screenshot pengujian
-├── utils/                  # Fungsi helper (timestamp WIB, uptime, filter, sanitasi, warna status)
-├── views/                  # Template EJS & partials (navbar, sidebar, chatWidget, dll.)
+├── utils/                  # Fungsi helper (timestamp WIB, uptime, filter, sanitasi, format produk, warna status)
+├── validators/             # Skema validasi Joi (auth, chat, common, loan, member, product)
+├── views/                  # Template EJS & partials (head, sidebar, chatWidget)
 ├── .env.example            # Contoh environment variables
 ├── app.js                  # Entry point Express.js
 ├── package.json            # Metadata project, dependencies, dan scripts
@@ -110,6 +109,7 @@ DB_NAME=db_lim_library
 
 GEMINI_API_KEY=your_gemini_api_key_here
 GEMINI_MODEL=gemini-2.5-flash
+SIMULATE_AI_QUOTA_EXCEEDED=false
 
 JWT_SECRET=your_jwt_secret_key_here
 JWT_EXPIRES_IN=1d
@@ -128,7 +128,7 @@ Pastikan database PostgreSQL (`db_lim_library`) sudah dibuat, kemudian jalankan 
 npm run seed
 ```
 
-Akun bawaan hasil seeder (`seeders/seed.js`):
+Akun bawaan hasil seeder (`seeders/database.seeder.js`):
 - **Pustakawan**: `pustakawan@lim.ac.id` / `pustakawan123`
 - **Member**: `naya@lim.ac.id` / `member123`
 
